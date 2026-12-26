@@ -50,7 +50,7 @@ button.quiet { background: none; box-shadow: none; color: inherit; font-weight: 
 .person { --c: #fff; position: relative; display: inline-grid; justify-items: center; text-align: center; }
 .person svg, .face svg { display: block; width: 100%; height: auto; overflow: visible; }
 .person .nm { font-weight: 800; background: var(--ink); color: #fff; border-radius: .5em; padding: .1em .6em; margin-top: -.25em; white-space: nowrap; z-index: 1; }
-.eyes { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+.eyes { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
 @keyframes bob { 50% { transform: translateY(-7%) rotate(2deg); } }
 @keyframes pop { from { transform: scale(0) rotate(-25deg); } 65% { transform: scale(1.18) rotate(5deg); } }
@@ -225,7 +225,24 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
 .me { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.15rem; }
 .me .face { width: 48px; background: var(--paper); border-radius: 50%; padding: 8px; } .me #pScore { margin-left: auto; font: 400 1.3rem/1 var(--display); }
 #pNet { background: var(--ink); color: #fff; border-radius: 12px; padding: .7rem 1rem; text-align: center; }
-#pInfo, #pGuess { margin: auto 0; }
+#pInfo, #pGuess, #pPick { margin: auto 0; }
+#pPick .now { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+#pPick .now .face { width: 104px; flex: none; background: var(--paper); border-radius: 50%; padding: 17px; }
+#pPick .now .t { font: 400 1.55rem/1.05 var(--display); margin-bottom: 4px; }
+#pPick button { box-shadow: none; transition: none; }
+#pPick .cols { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; background: var(--ink); border-radius: 16px; padding: 9px; margin-bottom: 9px; }
+#pPick .cols button { background: var(--k); aspect-ratio: 1; padding: 0; border-radius: 50%; position: relative; }
+#pPick .cols button.on { outline: 4px solid #fff; outline-offset: -1px; }
+#pPick .cols button:disabled { opacity: .3; }
+#pPick .cols button:disabled::after { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 4px; margin-top: -2px; background: var(--ink); transform: rotate(-45deg); }
+#pPick .cast { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+#pPick .cast button { background: var(--paper); padding: 12% 12%; border-radius: 12px; position: relative; min-width: 0; aspect-ratio: 1; }
+#pPick .cast svg { display: block; width: 100%; overflow: visible; }
+#pPick .cast button.on { background: var(--yellow); outline: 4px solid var(--ink); outline-offset: -1px; }
+#pPick .cast button:disabled { opacity: 1; background: rgba(22,18,46,.2); }
+#pPick .cast button:disabled svg { opacity: .3; }
+#pPick .cast button i { position: absolute; left: 0; right: 0; bottom: 3px; font: 800 .62rem/1.3 var(--body); color: #fff; background: var(--ink); border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-height: 640px) { #pPick .now .face { width: 72px; padding: 12px; } }
 #pInfo { text-align: center; display: grid; justify-items: center; gap: .8rem; }
 #pInfo .face { background: var(--paper); border-radius: 50%; padding: 34px; width: min(62vw, 250px); animation: bob 1.3s ease-in-out infinite; }
 #pBig { font: 400 clamp(2.3rem, 11.5vw, 3.6rem)/1 var(--display); text-wrap: balance; }
@@ -233,7 +250,8 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
 #pGuess .bar { height: 14px; border-radius: 7px; margin-bottom: 14px; } #pGuess .bar div { width: 100%; background: var(--ink); } #pGuess .bar.low div { background: #C4160A; }
 #pLock { width: 100%; font-size: 1.5rem; padding: 1.1em; }
 #pGuess .big { font-size: 1.25rem; }
-#pBottom { display: grid; gap: 8px; }
+#pBottom { display: grid; gap: 8px; position: sticky; bottom: 0; z-index: 2; }
+#pNote { text-align: center; font-weight: 800; background: var(--c); border-radius: 10px; padding: 4px; }
 #pGo { font-size: 1.4rem; padding: 1.1em; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
 </style>
@@ -351,13 +369,19 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
     <div class="me"><span class="face" id="pMini"></span><span id="pName"></span><span id="pScore"></span></div>
     <p id="pNet" role="status" hidden>Lost the connection. Reconnecting…</p>
     <div id="pInfo"><div class="face" id="pFace"></div><p id="pBig"></p><p id="pSmall"></p></div>
+    <div id="pPick" hidden>
+      <div class="now"><div class="face" id="pkFace"></div><div><p class="t">Pick your character</p><p id="pkName"></p></div></div>
+      <div class="cols" id="pkCols" role="group" aria-label="Color"></div>
+      <div class="cast" id="pkCast" role="group" aria-label="Character"></div>
+    </div>
     <div id="pGuess" hidden>
       <div class="bar" id="pBar"><div></div></div>
       <div class="tuner" id="pTuner"></div>
       <button id="pLock">Lock it in</button>
     </div>
     <div id="pBottom">
-      <button id="pLook" class="pale" hidden>Change character</button>
+      <p id="pNote"></p>
+      <button id="pLook" class="pale" hidden></button>
       <button id="pGo" hidden></button>
       <button id="pEnd" class="quiet" hidden>End game</button>
     </div>
@@ -3351,7 +3375,7 @@ const pct = y => ((y - MIN_YEAR) / (MAX_YEAR - MIN_YEAR)) * 100;
 const pointsFor = diff => Math.max(0, 100 - diff * 10);
 
 // ---- Characters ----
-const eyes = (x1, x2, y, r = 7) => `<g class="eyes"><circle cx="${x1}" cy="${y}" r="${r}" fill="#fff" stroke="#16122E" stroke-width="3"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#fff" stroke="#16122E" stroke-width="3"/><circle cx="${x1 + 1}" cy="${y + 1}" r="${r * .45}" fill="#16122E"/><circle cx="${x2 + 1}" cy="${y + 1}" r="${r * .45}" fill="#16122E"/></g>`;
+const eyes = (x1, x2, y, r = 7) => `<g class="eyes" style="animation-duration:${(3.5 + Math.random() * 5).toFixed(2)}s;animation-delay:-${(Math.random() * 9).toFixed(2)}s"><circle cx="${x1}" cy="${y}" r="${r}" fill="#fff" stroke="#16122E" stroke-width="3"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#fff" stroke="#16122E" stroke-width="3"/><circle cx="${x1 + 1}" cy="${y + 1}" r="${r * .45}" fill="#16122E"/><circle cx="${x2 + 1}" cy="${y + 1}" r="${r * .45}" fill="#16122E"/></g>`;
 const mouth = (x, y, w, mood) => mood === "sad" ? `<path d="M${x - w} ${y + 6}q${w} -${w * 1.1} ${w * 2} 0" fill="none"/>`
   : mood === "wow" ? `<path d="M${x - w} ${y - 2}h${w * 2}q0 ${w * 1.5} -${w} ${w * 1.5}t-${w} -${w * 1.5}z" fill="#C4160A"/>`
   : `<path d="M${x - w} ${y}q${w} ${w * 1.1} ${w * 2} 0" fill="none"/>`;
@@ -3369,10 +3393,35 @@ const FACES = [
   m => `<rect x="18" y="4" width="64" height="92" rx="9" class="c"/><circle cx="50" cy="66" r="22" fill="#fff"/><circle cx="50" cy="66" r="15" fill="${m === "sad" ? "#fff" : D}"/>${m === "sad" ? mouth(50, 66, 8, m) : `<circle cx="50" cy="66" r="5" class="c"/>`}${eyes(38, 62, 26, 9)}`, // speaker
   m => `<rect x="4" y="22" width="92" height="60" rx="9" class="c"/><rect x="13" y="57" width="74" height="19" rx="3" fill="#fff"/><path d="M25 57v19M37 57v19M50 57v19M62 57v19M75 57v19" stroke-width="2.5"/><path d="M31 57v9M56 57v9M69 57v9" stroke-width="6"/>${eyes(35, 65, 40, 9)}`, // keyboard
   m => `<path d="M50 0v14"/><circle cx="50" cy="55" r="41" class="c"/><path d="M50 14c-26 22-26 60 0 82M50 14c26 22 26 60 0 82M11 42h78M11 68h78" fill="none" stroke-width="2" opacity=".45"/>${eyes(37, 63, 50, 9)}${mouth(50, 68, 11, m)}`, // disco ball
+  m => `<rect x="2" y="50" width="22" height="11" fill="#fff"/><path d="M30 44V27M43 44V27M56 44V27" stroke-width="8"/><path d="M25 25h10M38 25h10M51 25h10"/><path d="M62 47c14-2 24-14 30-35v84c-6-18-16-26-30-28z" class="c"/><rect x="15" y="41" width="56" height="42" rx="19" class="c"/><path d="M92 12v84" stroke-width="7"/>${eyes(33, 54, 57, 8.5)}${mouth(43, 70, 8, m)}`, // trumpet
+  m => `<path d="M43 40V8h14v32" fill="#fff"/><path d="M38 3h24v13H38z" fill="${D}"/><path d="M50 36C29 33 25 49 31 57 11 64 14 96 50 96s39-32 19-39c6-8 2-24-19-21z" class="c"/>${eyes(39, 61, 67, 8)}${mouth(50, 81, 9, m)}`, // guitar
+  m => `<path d="M36 18C34 6 26 6 14 10" stroke-width="10"/><path d="M36 18v43a20 20 0 0040 0V46" stroke-width="34"/><path d="M36 18v43a20 20 0 0040 0V46" stroke-width="25" class="k"/><path d="M56 32h41l-8 17H64z" class="c"/><circle cx="36" cy="24" r="4" fill="#fff" stroke-width="3"/><circle cx="36" cy="38" r="4" fill="#fff" stroke-width="3"/>${eyes(45, 66, 67, 8.5)}${mouth(56, 81, 7, m)}`, // saxophone
+  m => `<path d="M69 70V8" stroke-width="8"/><path d="M69 6c2 17 22 17 22 40-5-11-13-14-22-15z" fill="${D}"/><ellipse cx="41" cy="70" rx="33" ry="25" class="c"/>${eyes(30, 53, 65, 8.5)}${mouth(42, 78, 9, m)}`, // music note
+  m => `<rect x="3" y="16" width="94" height="70" rx="9" class="c"/><circle cx="41" cy="51" r="29" fill="${D}"/><circle cx="41" cy="51" r="21" fill="#fff"/><path d="M83 27v24L70 66" stroke-width="5"/><circle cx="83" cy="27" r="6" fill="#fff"/><circle cx="84" cy="74" r="4" fill="#FF4B3E"/>${eyes(33, 50, 47, 7)}${mouth(41, 58, 7, m)}`, // turntable
+  m => `<path d="M35 6h30l20 88H15z" class="c"/><path d="M50 44L70 8" stroke-width="5"/><rect x="58" y="14" width="15" height="11" rx="2" fill="#fff" transform="rotate(29 65 19)"/><path d="M19 81h62"/>${eyes(38, 62, 51, 9)}${mouth(50, 66, 10, m)}`, // metronome
+  m => `<g transform="rotate(16 50 50)"><rect x="43" y="62" width="14" height="36" rx="6" fill="#fff"/><ellipse cx="50" cy="38" rx="32" ry="36" class="c"/><path d="M22 23l9 8 9-8 10 8 10-8 9 8 9-8" stroke-width="3.5"/>${eyes(38, 62, 44, 8)}${mouth(50, 57, 9, m)}</g>`, // maraca
+  m => `<circle cx="50" cy="50" r="44" class="c"/><circle cx="50" cy="50" r="31" fill="#fff"/><g fill="#FFC928" stroke-width="3"><circle cx="50" cy="12" r="6"/><circle cx="50" cy="88" r="6"/><circle cx="17" cy="31" r="6"/><circle cx="83" cy="31" r="6"/><circle cx="17" cy="69" r="6"/><circle cx="83" cy="69" r="6"/></g>${eyes(39, 61, 46, 8)}${mouth(50, 60, 10, m)}`, // tambourine
+  m => `<path d="M28 24l7 7 7-7 8 7 8-7 7 7 7-7v54l-7-7-7 7-8-7-8 7-7-7-7 7z" fill="#fff"/><path d="M35 31v40M42 24v54M50 31v40M58 24v54M65 31v40" stroke-width="2" opacity=".5"/><rect x="3" y="18" width="27" height="66" rx="7" class="c"/><rect x="70" y="18" width="27" height="66" rx="7" class="c"/><path d="M11 66h11M11 74h11M78 66h11M78 74h11" stroke-width="3"/>${eyes(16.5, 83.5, 42, 9.5)}${mouth(50, 50, 9, m)}`, // accordion
+  m => `<circle cx="50" cy="87" r="9" fill="#fff"/><circle cx="50" cy="9" r="6" fill="#fff"/><path d="M50 14c-24 0-29 21-29 38 0 15-12 20-12 29h82c0-9-12-14-12-29 0-17-5-38-29-38z" class="c"/>${eyes(38, 62, 45, 9)}${mouth(50, 61, 11, m)}`, // bell
+  m => `<path d="M34 18h32l12 52H22z" fill="#fff"/><path d="M38 4h24l4 14H34z" class="c"/><path d="M22 70h56l-10 26H32z" class="c"/><circle cx="43" cy="26" r="4" class="c" stroke-width="3"/><ellipse cx="50" cy="50" rx="21" ry="17" class="c"/>${eyes(42, 58, 46, 7)}${mouth(50, 56, 6, m)}`, // lava lamp
+  m => `<path d="M50 24L28 4M50 24L72 4M22 84l-6 12M78 84l6 12"/><rect x="4" y="23" width="92" height="62" rx="11" class="c"/><rect x="12" y="31" width="61" height="46" rx="10" fill="#fff"/><circle cx="84.5" cy="42" r="4.5" fill="#fff" stroke-width="3"/><circle cx="84.5" cy="57" r="4.5" fill="#fff" stroke-width="3"/>${eyes(31, 54, 49, 9)}${mouth(42.5, 63, 10, m)}`, // television
 ];
-const face = (n, color, mood) => `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${D}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="--c:${color}">${FACES[n % FACES.length](mood).replaceAll('class="c"', `fill="${color}"`)}</svg>`;
-const COLORS = ["#FF7A59", "#4CC9F0", "#FFD23F", "#7ED957", "#C792FF", "#FF9F1C", "#2FE0C1", "#FF86C8", "#B8E04A", "#8FA8FF"];
-FACES.slice(0, 7).forEach((_, i) => { const f = el("div", "face"); f.innerHTML = face(i, COLORS[i], i % 3 ? "" : "wow"); $("troupe").append(f); });
+const FACE_NAMES = ["Record", "Cassette", "Radio", "Microphone", "Boombox", "Headphones", "Jukebox", "Drum", "Guitar pick", "Speaker", "Keyboard", "Disco ball", "Trumpet", "Guitar", "Saxophone", "Music note", "Turntable", "Metronome", "Maraca", "Tambourine", "Accordion", "Bell", "Lava lamp", "Television"];
+const face = (n, color, mood) => `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${D}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="--c:${color}">${FACES[n % FACES.length](mood).replaceAll('class="c"', `fill="${color}"`).replaceAll('class="k"', `stroke="${color}"`)}</svg>`;
+const COLORS = ["#FF7A59", "#4CC9F0", "#FFD23F", "#7ED957", "#C792FF", "#FF9F1C", "#2FE0C1", "#FF86C8", "#B8E04A", "#8FA8FF", "#FF5C7A", "#3FBF7F", "#DE74FF", "#E8D2A6", "#B9C0CE", "#CF915F"];
+const COLOR_NAMES = ["Coral", "Sky", "Yellow", "Green", "Lilac", "Orange", "Mint", "Pink", "Lime", "Periwinkle", "Rose", "Emerald", "Magenta", "Sand", "Silver", "Bronze"];
+// A different line-up on the title screen each visit, always with the trumpet in the middle
+(() => {
+  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+  const cast = mix(FACES.map((_, i) => i).filter(i => i !== 12)).slice(0, 6), cols = mix(COLORS);
+  cast.splice(3, 0, 12);
+  cast.forEach((n, i) => {
+    const f = el("div", "face");
+    f.innerHTML = face(n, cols[i], i % 3 ? "" : "wow");
+    f.style.animationDuration = 1 + Math.random() * .5 + "s";
+    $("troupe").append(f);
+  });
+})();
 
 // ---- Sound effects and lobby music, all made in code ----
 const SFX = {
@@ -3686,7 +3735,7 @@ function enterRoom(back) {
   stayAwake();
   show("intro", false); show("host", true);
   const base = location.origin + location.pathname.replace(/index\.html$/, "");
-  const url = base + "?v=3&room=" + H.code; // v=3 stops phones using an old saved copy
+  const url = base + "?v=4&room=" + H.code; // v=4 stops phones using an old saved copy
   const short = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
   $("hCode").textContent = H.code;
   $("hTicket").querySelector(".cd").textContent = H.code;
@@ -3723,8 +3772,8 @@ function fromPhone(m, d) {
     if (H.players.length >= MAX_PLAYERS) return toPhone(token, { t: "no", why: "This party is full." });
     const base = name;
     for (let n = 2; H.players.some(p => p.name.toLowerCase() === name.toLowerCase()); n++) name = base.slice(0, 10) + " " + n;
-    const color = COLORS.find(c => !H.players.some(p => p.color === c)) || COLORS[H.players.length % COLORS.length];
-    me = { token, name, color, face: freeFace(Math.floor(Math.random() * FACES.length)), score: 0, guess: null, locked: false, points: 0, miss: [], took: [], on: true, seen: Date.now() };
+    const color = canColor(m.color) ? m.color : COLORS.find(c => canColor(c));
+    me = { token, name, color, face: canFace(m.face) ? m.face : freeFace(Math.floor(Math.random() * FACES.length)), score: 0, guess: null, locked: false, points: 0, miss: [], took: [], on: true, seen: Date.now() };
     H.players.push(me);
     SFX.join();
     return renderHost();
@@ -3745,8 +3794,10 @@ function fromPhone(m, d) {
       SFX.lock();
       renderHost(); checkAllLocked();
     }
-  } else if (m.t === "look" && H.phase === "lobby") {
-    me.face = freeFace(me.face + 1); renderHost();
+  } else if (m.t === "look") {
+    if (canFace(m.face, me)) me.face = m.face;
+    if (canColor(m.color, me)) me.color = m.color;
+    renderHost();
   } else if (me === lead() && m.run === H.run) {
     if (m.t === "go" && m.phase === H.phase && !H.paused) {
       if (H.phase === "lobby" || H.phase === "end") startParty();
@@ -3754,6 +3805,9 @@ function fromPhone(m, d) {
     } else if (m.t === "end" && live()) endEarly();
   }
 }
+// Nobody shares a character. Colors only repeat once they have all been taken.
+const canFace = (f, me) => Number.isInteger(f) && f >= 0 && f < FACES.length && !H.players.some(p => p !== me && p.face === f);
+const canColor = (c, me) => COLORS.includes(c) && (!H.players.some(p => p !== me && p.color === c) || COLORS.every(k => H.players.some(p => p !== me && p.color === k)));
 function freeFace(n) {
   for (let i = 0; i < FACES.length; i++) { const f = (n + i) % FACES.length; if (!H.players.some(p => p.face === f)) return f; }
   return n % FACES.length;
@@ -4007,7 +4061,7 @@ for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
 const faceBox = (p, mood) => { const f = el("span", "face"); f.innerHTML = face(p.face, p.color, mood); return f; };
 function person(p, mood) {
   const d = el("div", "person");
-  d.dataset.k = p.token; d.dataset.f = p.face;
+  d.dataset.k = p.token; d.dataset.f = p.face + p.color;
   d.innerHTML = face(p.face, p.color, mood);
   d.append(el("span", "nm", p.name));
   return d;
@@ -4018,7 +4072,7 @@ function crowd(id, cls, removable) {
   H.players.forEach((p, i) => {
     let d = have.get(p.token);
     have.delete(p.token);
-    if (d && d.dataset.f !== String(p.face)) { const n = person(p); d.replaceWith(n); d = n; }
+    if (d && d.dataset.f !== p.face + p.color) { const n = person(p); d.replaceWith(n); d = n; }
     if (!d) d = person(p);
     if (removable && !d.querySelector(".x")) {
       const x = el("button", "x", "×");
@@ -4142,6 +4196,7 @@ function sendState(p) {
     left: H.paused ? H.left : H.deadline - Date.now(), n: H.players.length, lead: p === lead(),
     name: p.name, color: p.color, face: p.face, score: p.score, locked: p.locked, guess: p.guess, rank: rankOf(p), last: mult() > 1,
   };
+  if (H.phase !== "guess") s.taken = H.players.filter(x => x !== p).map(x => [x.face, x.color, x.name]);
   if (H.phase === "reveal") Object.assign(s, { points: p.points, year: H.song.year, title: H.song.title, artist: H.song.artist });
   toPhone(p.token, s);
 }
@@ -4201,7 +4256,7 @@ function connect() {
     if (!P.joined) {
       P.joined = true;
       store.set("room", P.code);
-      try { history.replaceState(null, "", "?v=3&room=" + P.code); } catch {}
+      try { history.replaceState(null, "", "?v=4&room=" + P.code); } catch {}
     }
     P.state = m;
     P.until = Date.now() + m.left;
@@ -4222,7 +4277,7 @@ function connect() {
   }, 250);
   P.knock = 0;
 }
-function hello() { P.knock = Date.now(); send({ t: "hello", name: P.name }); }
+function hello() { P.knock = Date.now(); send({ t: "hello", name: P.name, face: +(store.get("face") ?? -1), color: store.get("color") }); }
 function send(m) { if (P.link) P.link.send(TOPIC + P.code + "/up", { ...m, token: P.token }); }
 
 // Phones drop the connection when the screen locks, so check and rejoin
@@ -4246,7 +4301,39 @@ $("pLock").onclick = () => {
   if (navigator.vibrate) navigator.vibrate(40);
 };
 $("pGo").onclick = () => { $("pGo").disabled = true; send({ t: "go", phase: P.state.phase, run: P.state.run }); };
-$("pLook").onclick = () => send({ t: "look" });
+$("pLook").onclick = () => { P.picking = !P.picking; renderPhone(); scrollTo(0, 0); };
+
+// ---- Character and color picker ----
+const choose = (face, color) => {
+  P.wish = { face, color, until: Date.now() + 2500 }; // show it right away, the big screen confirms
+  store.set("face", face); store.set("color", color);
+  send({ t: "look", face, color });
+  renderPhone();
+};
+FACES.forEach((_, n) => { const b = el("button"); b.type = "button"; b.onclick = () => choose(n, P.state.color); $("pkCast").append(b); });
+COLORS.forEach((c, i) => { const b = el("button"); b.type = "button"; b.style.setProperty("--k", c); b.setAttribute("aria-label", COLOR_NAMES[i]); b.onclick = () => choose(P.state.face, c); $("pkCols").append(b); });
+function drawPicker(s) {
+  const taken = s.taken || [], key = JSON.stringify([s.face, s.color, taken]);
+  if (P.pickKey === key) return;
+  P.pickKey = key;
+  $("pkFace").innerHTML = face(s.face, s.color, "wow");
+  $("pkName").textContent = `${COLOR_NAMES[COLORS.indexOf(s.color)] || ""} ${FACE_NAMES[s.face].toLowerCase()}`;
+  const allGone = COLORS.every(c => taken.some(t => t[1] === c));
+  [...$("pkCols").children].forEach((b, i) => {
+    const mine = COLORS[i] === s.color;
+    b.className = mine ? "on" : "";
+    b.setAttribute("aria-pressed", mine);
+    b.disabled = !mine && !allGone && taken.some(t => t[1] === COLORS[i]);
+  });
+  [...$("pkCast").children].forEach((b, n) => {
+    const by = taken.find(t => t[0] === n), mine = n === s.face, look = s.color + (by ? by[2] : "");
+    b.className = mine ? "on" : "";
+    b.setAttribute("aria-pressed", mine);
+    b.disabled = !!by;
+    b.setAttribute("aria-label", FACE_NAMES[n] + (by ? `, taken by ${by[2]}` : ""));
+    if (b.dataset.look !== look) { b.dataset.look = look; b.innerHTML = face(n, s.color, ""); if (by) b.append(el("i", "", by[2])); }
+  });
+}
 let sure = 0;
 $("pEnd").onclick = () => {
   if (Date.now() < sure) { sure = 0; $("pEnd").textContent = "End game"; return send({ t: "end", run: P.state.run }); }
@@ -4258,13 +4345,21 @@ const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "
 
 function renderPhone() {
   const s = P.state;
+  if (P.wish) {
+    if (Date.now() > P.wish.until || (s.face === P.wish.face && s.color === P.wish.color)) P.wish = null;
+    else { s.face = P.wish.face; s.color = P.wish.color; }
+  }
   show("joinForm", false); show("pMain", true);
   document.body.classList.add("held");
   document.body.style.setProperty("--c", s.color);
   $("pName").textContent = s.name;
   $("pScore").textContent = s.phase === "lobby" ? "" : s.score;
   const guessing = s.phase === "guess" && !s.locked;
-  show("pGuess", guessing); show("pInfo", !guessing);
+  if (guessing || s.phase === "drum") P.picking = false;
+  const pick = s.phase === "lobby" || (P.picking && !!s.taken);
+  if (pick) drawPicker(s);
+  show("pPick", pick);
+  show("pGuess", guessing); show("pInfo", !guessing && !pick);
   if (guessing) {
     const key = s.run + ":" + s.round;
     if (P.key !== key) { P.key = key; pTape.set(s.guess || START_YEAR); }
@@ -4299,7 +4394,10 @@ function renderPhone() {
   if (P.look !== look) { P.look = look; $("pFace").innerHTML = face(s.face, s.color === "#fff" ? "" : s.color, mood); $("pMini").innerHTML = face(s.face, s.color, ""); }
   $("pBig").textContent = big;
   $("pSmall").textContent = small;
-  show("pLook", s.phase === "lobby");
+  show("pLook", !!s.taken && s.phase !== "lobby" && s.phase !== "drum" && s.phase !== "loading");
+  $("pLook").textContent = P.picking ? "Done" : "Change character";
+  $("pNote").textContent = s.phase === "lobby" ? (s.lead ? "You start the game when everyone has joined." : "You're in. The game starts on the big screen.") : "";
+  show("pNote", s.phase === "lobby");
   show("pGo", !!(s.lead && go));
   show("pEnd", !!(s.lead && ["loading", "guess", "reveal"].includes(s.phase)));
   $("pGo").textContent = go;
