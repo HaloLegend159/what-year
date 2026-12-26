@@ -111,6 +111,13 @@ button.quiet { background: none; box-shadow: none; color: inherit; font-weight: 
 #host > .main > div { min-height: 0; min-width: 0; }
 #host > footer { display: flex; align-items: center; gap: 1em; position: relative; z-index: 30; font-size: .85em; }
 #host > footer .fine { flex: 1; max-width: none; font-size: .8em; }
+.vol { display: flex; align-items: center; gap: .7em; font-weight: 800; }
+.vol output { min-width: 3em; font-variant-numeric: tabular-nums; }
+.vol input { -webkit-appearance: none; appearance: none; flex: 1; min-width: 8em; height: .7em; border-radius: 1em; background: var(--ink); cursor: pointer; margin: .8em 0; }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--yellow); border: .22em solid var(--ink); }
+.vol input::-moz-range-thumb { width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--yellow); border: .22em solid var(--ink); }
+#host .vol { background: var(--paper); color: var(--ink); border-radius: .8em; padding: .1em .9em; }
+#host .vol input { width: 11em; }
 #host .stagebtn { position: relative; overflow: hidden; }
 .stagebtn i { position: absolute; inset: 0; background: rgba(22,18,46,.18); transform-origin: left; transform: scaleX(0); }
 
@@ -278,6 +285,7 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
   <div class="panel">
     <p class="top"><span>Song <span id="round">1</span> of 10</span><span><span id="score">0</span> points</span></p>
     <div class="playrow"><button id="play" aria-label="Play clip"></button><div class="bar" aria-hidden="true"><div id="bar"></div></div></div>
+    <label class="vol"><span>Volume</span><input type="range" min="0" max="100" step="1" aria-label="Volume"><output></output></label>
     <div class="tuner" id="soloTuner"></div>
     <button id="guess" style="width:100%">Lock it in</button>
     <div id="reveal" hidden>
@@ -342,6 +350,7 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
     <button id="hLobbyBtn" class="pale">Back to lobby</button>
     <button id="hAgain">Play again</button>
     <button id="hNext" class="stagebtn"><i></i><span></span></button>
+    <label class="vol"><span>Volume</span><input type="range" min="0" max="100" step="1" aria-label="Volume"><output></output></label>
     <button id="hSound" class="pale">Effects on</button>
     <button id="hPause" class="pale">Pause or end</button>
   </footer>
@@ -2713,23 +2722,19 @@ var qrcode = function() {
 // ---- because Apple often lists remaster/compilation dates.
 const SONGS = [
   // 1960s
-  ["Chubby Checker", "The Twist", 1960],
   ["Elvis Presley", "It's Now or Never", 1960],
   ["The Shirelles", "Will You Love Me Tomorrow", 1960],
   ["Ben E. King", "Stand by Me", 1961],
   ["Ray Charles", "Hit the Road Jack", 1961],
   ["Del Shannon", "Runaway", 1961],
   ["Patsy Cline", "Crazy", 1961],
-  ["The Tokens", "The Lion Sleeps Tonight", 1961],
   ["Booker T. & the M.G.'s", "Green Onions", 1962],
   ["The Four Seasons", "Sherry", 1962],
   ["Little Eva", "The Loco-Motion", 1962],
   ["The Beatles", "I Want to Hold Your Hand", 1963],
   ["The Ronettes", "Be My Baby", 1963],
-  ["The Kingsmen", "Louie Louie", 1963],
   ["The Crystals", "Da Doo Ron Ron", 1963],
   ["Martha and the Vandellas", "Heat Wave", 1963],
-  ["The Animals", "The House of the Rising Sun", 1964],
   ["Roy Orbison", "Oh, Pretty Woman", 1964],
   ["The Righteous Brothers", "You've Lost That Lovin' Feelin'", 1964],
   ["The Beatles", "A Hard Day's Night", 1964],
@@ -2740,7 +2745,6 @@ const SONGS = [
   ["Bob Dylan", "Like a Rolling Stone", 1965],
   ["The Mamas & the Papas", "California Dreamin'", 1965],
   ["The Beatles", "Yesterday", 1965],
-  ["The Byrds", "Mr. Tambourine Man", 1965],
   ["James Brown", "I Got You (I Feel Good)", 1965],
   ["Wilson Pickett", "In the Midnight Hour", 1965],
   ["Sonny & Cher", "I Got You Babe", 1965],
@@ -2749,11 +2753,8 @@ const SONGS = [
   ["The Rolling Stones", "Paint It Black", 1966],
   ["Percy Sledge", "When a Man Loves a Woman", 1966],
   ["The Beatles", "Eleanor Rigby", 1966],
-  ["The Troggs", "Wild Thing", 1966],
-  ["Aretha Franklin", "Respect", 1967],
   ["The Doors", "Light My Fire", 1967],
   ["Procol Harum", "A Whiter Shade of Pale", 1967],
-  ["Jefferson Airplane", "Somebody to Love", 1967],
   ["Van Morrison", "Brown Eyed Girl", 1967],
   ["The Box Tops", "The Letter", 1967],
   ["Frankie Valli", "Can't Take My Eyes Off You", 1967],
@@ -2762,14 +2763,11 @@ const SONGS = [
   ["The Beatles", "All You Need Is Love", 1967],
   ["The Beatles", "Hey Jude", 1968],
   ["Otis Redding", "(Sittin' On) The Dock of the Bay", 1968],
-  ["Marvin Gaye", "I Heard It Through the Grapevine", 1968],
   ["Steppenwolf", "Born to Be Wild", 1968],
   ["The Rolling Stones", "Sympathy for the Devil", 1968],
-  ["Jimi Hendrix", "All Along the Watchtower", 1968],
   ["Sly & the Family Stone", "Everyday People", 1968],
   ["Simon & Garfunkel", "Mrs. Robinson", 1968],
   ["The Zombies", "Time of the Season", 1968],
-  ["Deep Purple", "Hush", 1968],
   ["Tommy James & the Shondells", "Crimson and Clover", 1968],
   ["Creedence Clearwater Revival", "Fortunate Son", 1969],
   ["The Beatles", "Here Comes the Sun", 1969],
@@ -2778,8 +2776,6 @@ const SONGS = [
   ["The Archies", "Sugar, Sugar", 1969],
   ["The Beatles", "Come Together", 1969],
   ["Creedence Clearwater Revival", "Bad Moon Rising", 1969],
-  ["The 5th Dimension", "Aquarius / Let the Sunshine In", 1969],
-  ["Elvis Presley", "Suspicious Minds", 1969],
   ["Neil Diamond", "Sweet Caroline", 1969],
   ["The Rolling Stones", "Honky Tonk Women", 1969],
 
@@ -2805,7 +2801,6 @@ const SONGS = [
   ["T. Rex", "Get It On", 1971],
   ["Carole King", "It's Too Late", 1971],
   ["Led Zeppelin", "Black Dog", 1971],
-  ["Harry Nilsson", "Without You", 1971],
   ["Stevie Wonder", "Superstition", 1972],
   ["Elton John", "Rocket Man", 1972],
   ["Bill Withers", "Lean on Me", 1972],
@@ -2824,7 +2819,6 @@ const SONGS = [
   ["Stevie Wonder", "Higher Ground", 1973],
   ["Marvin Gaye", "Let's Get It On", 1973],
   ["Paul McCartney & Wings", "Live and Let Die", 1973],
-  ["Gladys Knight & the Pips", "Midnight Train to Georgia", 1973],
   ["Lynyrd Skynyrd", "Sweet Home Alabama", 1974],
   ["Carl Douglas", "Kung Fu Fighting", 1974],
   ["ABBA", "Waterloo", 1974],
@@ -2838,7 +2832,6 @@ const SONGS = [
   ["Aerosmith", "Walk This Way", 1975],
   ["KC and the Sunshine Band", "That's the Way (I Like It)", 1975],
   ["Pink Floyd", "Wish You Were Here", 1975],
-  ["Captain & Tennille", "Love Will Keep Us Together", 1975],
   ["ABBA", "Dancing Queen", 1976],
   ["Boston", "More Than a Feeling", 1976],
   ["Kansas", "Carry On Wayward Son", 1976],
@@ -2892,11 +2885,8 @@ const SONGS = [
   ["Christopher Cross", "Sailing", 1980],
   ["Dolly Parton", "9 to 5", 1980],
   ["Journey", "Don't Stop Believin'", 1981],
-  ["Soft Cell", "Tainted Love", 1981],
   ["Rick Springfield", "Jessie's Girl", 1981],
   ["Olivia Newton-John", "Physical", 1981],
-  ["Joan Jett & the Blackhearts", "I Love Rock 'n' Roll", 1981],
-  ["Kim Carnes", "Bette Davis Eyes", 1981],
   ["The Human League", "Don't You Want Me", 1981],
   ["Daryl Hall & John Oates", "Private Eyes", 1981],
   ["Tommy Tutone", "867-5309/Jenny", 1981],
@@ -2919,7 +2909,6 @@ const SONGS = [
   ["Lionel Richie", "All Night Long (All Night)", 1983],
   ["Culture Club", "Karma Chameleon", 1983],
   ["Def Leppard", "Photograph", 1983],
-  ["Quiet Riot", "Cum on Feel the Noize", 1983],
   ["Talking Heads", "Burning Down the House", 1983],
   ["Billy Idol", "Rebel Yell", 1983],
   ["Frankie Goes to Hollywood", "Relax", 1983],
@@ -2945,7 +2934,6 @@ const SONGS = [
   ["Phil Collins", "Sussudio", 1985],
   ["Bon Jovi", "Livin' on a Prayer", 1986],
   ["Europe", "The Final Countdown", 1986],
-  ["Run-D.M.C.", "Walk This Way", 1986],
   ["Berlin", "Take My Breath Away", 1986],
   ["Peter Gabriel", "Sledgehammer", 1986],
   ["The Bangles", "Walk Like an Egyptian", 1986],
@@ -2959,7 +2947,6 @@ const SONGS = [
   ["Guns N' Roses", "Welcome to the Jungle", 1987],
   ["Michael Jackson", "Bad", 1987],
   ["George Michael", "Faith", 1987],
-  ["Los Lobos", "La Bamba", 1987],
   ["Salt-N-Pepa", "Push It", 1987],
   ["INXS", "Need You Tonight", 1987],
   ["Bobby McFerrin", "Don't Worry, Be Happy", 1988],
@@ -2978,7 +2965,6 @@ const SONGS = [
   // 1990s
   ["MC Hammer", "U Can't Touch This", 1990],
   ["Vanilla Ice", "Ice Ice Baby", 1990],
-  ["Sinéad O'Connor", "Nothing Compares 2 U", 1990],
   ["Snap!", "The Power", 1990],
   ["Deee-Lite", "Groove Is in the Heart", 1990],
   ["Madonna", "Vogue", 1990],
@@ -2991,10 +2977,8 @@ const SONGS = [
   ["Bryan Adams", "(Everything I Do) I Do It for You", 1991],
   ["Red Hot Chili Peppers", "Give It Away", 1991],
   ["Pearl Jam", "Alive", 1991],
-  ["Whitney Houston", "I Will Always Love You", 1992],
   ["Sir Mix-a-Lot", "Baby Got Back", 1992],
   ["Kris Kross", "Jump", 1992],
-  ["Billy Ray Cyrus", "Achy Breaky Heart", 1992],
   ["Dr. Dre", "Nuthin' but a \"G\" Thang", 1992],
   ["Boyz II Men", "End of the Road", 1992],
   ["En Vogue", "Free Your Mind", 1992],
@@ -3025,7 +3009,6 @@ const SONGS = [
   ["Mariah Carey", "Fantasy", 1995],
   ["The Rembrandts", "I'll Be There for You", 1995],
   ["Spice Girls", "Wannabe", 1996],
-  ["Fugees", "Killing Me Softly with His Song", 1996],
   ["No Doubt", "Don't Speak", 1996],
   ["Oasis", "Don't Look Back in Anger", 1996],
   ["Toni Braxton", "Un-Break My Heart", 1996],
@@ -3040,7 +3023,6 @@ const SONGS = [
   ["Will Smith", "Men in Black", 1997],
   ["Spice Girls", "Spice Up Your Life", 1997],
   ["Savage Garden", "Truly Madly Deeply", 1997],
-  ["Natalie Imbruglia", "Torn", 1997],
   ["Britney Spears", "...Baby One More Time", 1998],
   ["Semisonic", "Closing Time", 1998],
   ["Goo Goo Dolls", "Iris", 1998],
@@ -3428,7 +3410,7 @@ const SFX = {
   on: true, ctx: null, loop: 0,
   start() {
     try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch {}
-    if (this.ctx && !this.out) { this.out = this.ctx.createGain(); this.out.connect(this.ctx.destination); this.band = this.ctx.createGain(); this.band.connect(this.out); }
+    if (this.ctx && !this.out) { this.out = this.ctx.createGain(); this.out.gain.value = this.on ? VOL.gain : 0; this.out.connect(this.ctx.destination); this.band = this.ctx.createGain(); this.band.connect(this.out); }
   },
   tone(f, at, len, type = "triangle", vol = .2, to = f, bus = this.out) {
     if (!this.ctx) return;
@@ -3474,8 +3456,28 @@ const SFX = {
     };
     fill(); this.loop = setInterval(fill, 100);
   },
-  mute(m) { this.on = !m; if (this.out) this.out.gain.value = m ? 0 : 1; },
+  mute(m) { this.on = !m; VOL.apply(); },
 };
+
+// ---- Volume: one slider for songs, music and effects, remembered on this device ----
+const VOL = {
+  level: 40, duck: 1,
+  get gain() { return (this.level / 100) ** 2; }, // squared so the slider feels even to the ear
+  apply() {
+    audio.volume = this.gain * this.duck;
+    if (SFX.out) SFX.out.gain.value = SFX.on ? this.gain : 0;
+    document.querySelectorAll(".vol").forEach(v => { v.querySelector("input").value = this.level; v.querySelector("output").textContent = this.level + "%"; });
+  },
+  set(n) { this.level = Math.max(0, Math.min(100, Math.round(n))); store.set("volume", this.level); this.apply(); },
+  song(duck) { this.duck = duck; this.apply(); },
+};
+{ const v = store.get("volume"); if (v !== null && v !== "" && !isNaN(v)) VOL.level = Math.max(0, Math.min(100, +v)); }
+document.querySelectorAll(".vol input").forEach(i => i.addEventListener("input", () => VOL.set(+i.value)));
+VOL.apply();
+// iPhones only allow their side buttons to change volume
+audio.volume = .5;
+if (Math.abs(audio.volume - .5) > .01) document.querySelectorAll("#game .vol").forEach(v => { v.hidden = true; });
+VOL.apply();
 
 function confetti(n = 90) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -3552,33 +3554,78 @@ function jsonp(url) {
 
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 
-// Only accept the right song. A different track by the same artist would have the wrong year.
+// Only accept the original recording: the exact artist and title, and never a cover,
+// tribute, live take, remix or re-recording. If Apple has none, the game skips the song.
 const bare = s => norm(s.replace(/\(.*?\)|\[.*?\]/g, "").replace(/ - .*/, "")) || norm(s);
-function pickResult(results, artist, title) {
-  const a = norm(artist).slice(0, 6), t = bare(title);
-  const alt = /\b(live|remix|mix|karaoke|instrumental|acoustic|demo|version)\b/i;
-  const rank = r => {
-    const n = norm(r.trackName || "");
-    const fit = bare(r.trackName || "") === t || n === norm(title) ? 0 : t.length >= 8 && n.includes(t.slice(0, 14)) ? 1 : 9;
-    return fit * 2 + (alt.test(r.trackName) && !alt.test(title) ? 1 : 0);
+const extras = s => [...s.matchAll(/\((.*?)\)|\[(.*?)\]| - (.*)$/g)].map(m => m[1] || m[2] || m[3] || "");
+const acts = s => s.toLowerCase().replace(/\$/g, "s").split(/\s*(?:,|&|\/|\b(?:and|with|feat|ft|featuring|x)\b\.?)\s*/).map(p => norm(p.replace(/^the\s+/, ""))).filter(Boolean);
+const ALSO_KNOWN_AS = {
+  "Martha and the Vandellas": ["Martha Reeves & The Vandellas"], "John Mellencamp": ["John Cougar Mellencamp", "John Cougar"],
+  "Jimi Hendrix": ["The Jimi Hendrix Experience"], "Soulja Boy": ["Soulja Boy Tell'em"], "Puff Daddy": ["Diddy", "P. Diddy"],
+  "Harry Nilsson": ["Nilsson"], "Daryl Hall & John Oates": ["Hall & Oates"], "Paul McCartney & Wings": ["Wings"],
+  "Kesha": ["Ke$ha"], "CeeLo Green": ["Cee-Lo", "Cee Lo"], "Elton John & Kiki Dee": ["Elton John"], "Silk Sonic": ["Bruno Mars"],
+};
+function sameArtist(found, wanted) {
+  return [wanted, ...(ALSO_KNOWN_AS[wanted] || [])].some(w => {
+    if (norm(found.replace(/^the\s+/i, "")) === norm(w.replace(/^the\s+/i, ""))) return true;
+    const f = "|" + acts(found).join("|") + "|", a = "|" + acts(w).join("|") + "|";
+    return f.includes(a) || (a.startsWith(f) && f.length > 2); // "A" also matches "A & B", but never "A Tribute Band"
+  });
+}
+const FAKE = /karaoke|tribute|cover(s|ed)?\b|made famous|originally performed|in the style of|lullab|8.?bit|backing track|music box|kidz bop|sing.?along/i;
+const NOT_ORIGINAL = /\blive\b|\bremix|re.?record|new recording|\bversion\)?$|instrumental|acoustic|unplugged|\bdemo\b|orchestra|sped up|slowed|a cappella|\bmixed\b|\b(club|dance|extended|dub) mix/i;
+const FINE_VERSION = /(single|album|original|remaster(ed)?|radio|mono|stereo|lp|7"?|long|short|main|explicit|clean|soundtrack|film|full|u\.?s\.?) version/i;
+const LIVE_ALBUM = /\blive (at|from|in|on)\b|[([]live|\blive[)\]]?$|in concert|unplugged|re.?record/i;
+function pickResult(results, artist, title, year) {
+  const t = bare(title), own = norm(title);
+  const score = r => {
+    const name = r.trackName || "", album = r.collectionName || "", n = norm(name);
+    if (!r.previewUrl || !sameArtist(r.artistName || "", artist)) return -1;
+    if (FAKE.test(name + " " + album + " " + (r.artistName || "")) && !FAKE.test(title)) return -1;
+    if (extras(name).some(x => !own.includes(norm(x)) && NOT_ORIGINAL.test(x) && !FINE_VERSION.test(x))) return -1;
+    if (LIVE_ALBUM.test(album)) return -1;
+    const fit = bare(name) === t || n === own ? 0 : t.length >= 8 && n.includes(t.slice(0, 14)) ? 1 : -1;
+    if (fit < 0) return -1;
+    // Prefer the release closest to the real year. Later copies are more likely to be re-recordings.
+    const out = r.releaseDate ? +r.releaseDate.slice(0, 4) : 0;
+    const gap = year && out ? Math.min(60, Math.abs(out - year)) : 30;
+    return fit * 200 + gap + (/various/i.test(r.collectionArtistName || "") ? 40 : 0);
   };
-  return results.filter(r => r.previewUrl && norm(r.artistName || "").includes(a) && rank(r) < 9)
-    .sort((x, y) => rank(x) - rank(y))[0] || null;
+  return results.map(r => [score(r), r]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0]).map(x => x[1])[0] || null;
+}
+
+// Never show the last song's cover while the new one is still downloading
+function setArt(id, song) {
+  const img = $(id);
+  img.style.opacity = 0;
+  img.removeAttribute("src");
+  img.alt = "";
+  if (!song || !song.art) return;
+  const pic = new Image();
+  img.pending = pic;
+  pic.onload = () => {
+    if (img.pending !== pic) return;
+    img.src = pic.src; img.alt = "Cover art for " + song.title;
+    img.style.opacity = 1;
+  };
+  pic.src = song.art;
 }
 
 async function fetchNextSong() {
   while (idx < pool.length) {
     const [artist, title, year] = pool[idx++];
     try {
-      const url = "https://itunes.apple.com/search?media=music&entity=song&limit=10&country=US&term=" +
+      const url = "https://itunes.apple.com/search?media=music&entity=song&limit=50&country=US&term=" +
         encodeURIComponent(artist + " " + title);
       const data = await jsonp(url);
-      const r = pickResult(data.results || [], artist, title);
+      const r = pickResult(data.results || [], artist, title, year);
       if (r) {
+        const art = (r.artworkUrl100 || "").replace("100x100", "600x600");
+        if (art) new Image().src = art; // start downloading the cover now so it's ready for the reveal
         return {
           year, artist: r.artistName, title: r.trackName,
           preview: r.previewUrl, link: r.trackViewUrl,
-          art: (r.artworkUrl100 || "").replace("100x100", "600x600"),
+          art,
         };
       }
     } catch (e) {
@@ -3625,6 +3672,7 @@ async function startRound() {
   setDecade(0);
   $("bar").style.width = "0";
   show("reveal", false);
+  setArt("art", null);
   soloTape.set(START_YEAR);
   setGuessing(false);
   $("play").disabled = true;
@@ -3656,8 +3704,7 @@ $("guess").onclick = () => {
   setDecade(current.year);
   SFX.start(); SFX.hit(diff < 6);
   if (!diff) confetti(60);
-  $("art").src = current.art;
-  $("art").alt = "Cover art for " + current.title;
+  setArt("art", current);
   $("songTitle").textContent = current.title;
   $("songArtist").textContent = current.artist;
   $("appleLink").href = current.link;
@@ -3735,7 +3782,7 @@ function enterRoom(back) {
   stayAwake();
   show("intro", false); show("host", true);
   const base = location.origin + location.pathname.replace(/index\.html$/, "");
-  const url = base + "?v=5&room=" + H.code; // v=5 stops phones using an old saved copy
+  const url = base + "?v=6&room=" + H.code; // v=6 stops phones using an old saved copy
   const short = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
   $("hCode").textContent = H.code;
   $("hTicket").querySelector(".cd").textContent = H.code;
@@ -3878,7 +3925,7 @@ async function nextParty() {
   }
   H.song = song;
   audio.loop = true;
-  audio.volume = 1;
+  VOL.song(1);
   audio.src = song.preview;
   const skip = () => { if (run === H.run && H.phase === "loading") { audio.onplaying = audio.onerror = null; nextParty(); } };
   audio.onplaying = () => { if (run === H.run && H.phase === "loading") beginGuessing(); };
@@ -3931,7 +3978,8 @@ function endPartyRound() {
   $("hYear").textContent = "????"; $("hYear").classList.remove("slam");
   $("hSay").textContent = H.players.every(p => p.locked) ? "Everybody's in." : "Time's up.";
   $("hSongBox").style.visibility = "hidden";
-  audio.volume = .3;
+  setArt("hArt", null);
+  VOL.song(.3);
   renderHost();
   drawFlags();
   drawBoard(false);
@@ -3948,10 +3996,10 @@ function reveal() {
   H.phase = "reveal";
   H.done++;
   H.players.forEach(p => { p.score += p.points; });
-  audio.volume = 1;
+  VOL.song(1);
   setDecade(s.year);
   $("hYear").textContent = s.year; $("hYear").classList.add("slam");
-  $("hArt").src = s.art; $("hArt").alt = "Cover art for " + s.title;
+  setArt("hArt", s);
   $("hTitle").textContent = s.title;
   $("hArtist").textContent = s.artist;
   $("hLink").href = s.link;
@@ -4257,7 +4305,7 @@ function connect() {
     if (!P.joined) {
       P.joined = true;
       store.set("room", P.code);
-      try { history.replaceState(null, "", "?v=5&room=" + P.code); } catch {}
+      try { history.replaceState(null, "", "?v=6&room=" + P.code); } catch {}
     }
     P.state = m;
     P.until = Date.now() + m.left;
