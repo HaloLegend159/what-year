@@ -3735,7 +3735,7 @@ function enterRoom(back) {
   stayAwake();
   show("intro", false); show("host", true);
   const base = location.origin + location.pathname.replace(/index\.html$/, "");
-  const url = base + "?v=4&room=" + H.code; // v=4 stops phones using an old saved copy
+  const url = base + "?v=5&room=" + H.code; // v=5 stops phones using an old saved copy
   const short = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
   $("hCode").textContent = H.code;
   $("hTicket").querySelector(".cd").textContent = H.code;
@@ -3795,6 +3795,7 @@ function fromPhone(m, d) {
       renderHost(); checkAllLocked();
     }
   } else if (m.t === "look") {
+    if (live()) return sendState(me); // characters are locked while a game is running
     if (canFace(m.face, me)) me.face = m.face;
     if (canColor(m.color, me)) me.color = m.color;
     renderHost();
@@ -4196,7 +4197,7 @@ function sendState(p) {
     left: H.paused ? H.left : H.deadline - Date.now(), n: H.players.length, lead: p === lead(),
     name: p.name, color: p.color, face: p.face, score: p.score, locked: p.locked, guess: p.guess, rank: rankOf(p), last: mult() > 1,
   };
-  if (H.phase !== "guess") s.taken = H.players.filter(x => x !== p).map(x => [x.face, x.color, x.name]);
+  if (!live()) s.taken = H.players.filter(x => x !== p).map(x => [x.face, x.color, x.name]);
   if (H.phase === "reveal") Object.assign(s, { points: p.points, year: H.song.year, title: H.song.title, artist: H.song.artist });
   toPhone(p.token, s);
 }
@@ -4256,7 +4257,7 @@ function connect() {
     if (!P.joined) {
       P.joined = true;
       store.set("room", P.code);
-      try { history.replaceState(null, "", "?v=4&room=" + P.code); } catch {}
+      try { history.replaceState(null, "", "?v=5&room=" + P.code); } catch {}
     }
     P.state = m;
     P.until = Date.now() + m.left;
@@ -4355,7 +4356,7 @@ function renderPhone() {
   $("pName").textContent = s.name;
   $("pScore").textContent = s.phase === "lobby" ? "" : s.score;
   const guessing = s.phase === "guess" && !s.locked;
-  if (guessing || s.phase === "drum") P.picking = false;
+  if (s.phase !== "end") P.picking = false;
   const pick = s.phase === "lobby" || (P.picking && !!s.taken);
   if (pick) drawPicker(s);
   show("pPick", pick);
@@ -4394,7 +4395,7 @@ function renderPhone() {
   if (P.look !== look) { P.look = look; $("pFace").innerHTML = face(s.face, s.color === "#fff" ? "" : s.color, mood); $("pMini").innerHTML = face(s.face, s.color, ""); }
   $("pBig").textContent = big;
   $("pSmall").textContent = small;
-  show("pLook", !!s.taken && s.phase !== "lobby" && s.phase !== "drum" && s.phase !== "loading");
+  show("pLook", s.phase === "end");
   $("pLook").textContent = P.picking ? "Done" : "Change character";
   $("pNote").textContent = s.phase === "lobby" ? (s.lead ? "You start the game when everyone has joined." : "You're in. The game starts on the big screen.") : "";
   show("pNote", s.phase === "lobby");
