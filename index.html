@@ -136,13 +136,21 @@ button.quiet { background: none; box-shadow: none; color: inherit; font-weight: 
 .settings { display: flex; flex-wrap: wrap; gap: 1em; margin-bottom: 1.4em; }
 .settings label { display: grid; gap: .3em; font-size: .95em; }
 select { font: 700 1.1em var(--body); color: var(--ink); background: var(--paper); border: 0; border-radius: .6em; padding: .6em .8em; }
-#hStart { font-size: 1.7em; }
+#hStart { font-size: 1.55em; align-self: end; }
+#hLobby .crowd { min-height: 8.6em; margin: .5em 0; } #hLobby .crowd .person { width: 5.6em; } #hLobby .crowd.many .person { width: 4em; }
+#hLobby .settings { margin: 0; align-items: end; }
+.modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6em; margin-bottom: 1em; }
+.modes button { background: var(--ink); color: #fff; box-shadow: none; text-align: left; padding: .75em .8em; font-size: .92em; line-height: 1.25; font-weight: 600; display: grid; align-content: start; gap: .35em; }
+.modes button:active { transform: none; }
+.modes b { font: 400 1.18em/1.1 var(--display); }
+.modes button.on { background: var(--yellow); color: var(--ink); }
 
 #hIntro { display: grid; place-content: center; justify-items: center; text-align: center; }
 #hIntro .n { font: 400 8.5em/1 var(--display); text-shadow: .04em .04em 0 var(--ink); animation: slam .5s backwards; }
+#hIntro.first .n { font-size: 6em; } #hIntro.first p { max-width: 24em; text-wrap: balance; }
 #hIntro p { font-size: 2.1em; margin-top: .5em; animation: rise .4s .35s backwards; }
 
-#hGuess { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+#hGuess { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; }
 .deck { position: relative; height: 100%; max-height: 27em; aspect-ratio: 1; display: grid; place-items: center; }
 .disc { position: absolute; inset: 4%; border-radius: 50%; background: repeating-radial-gradient(circle, #16122E 0 1.6%, #29234A 1.6% 2.4%); animation: spin 2.4s linear infinite; }
 .disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 8%, rgba(255,255,255,.2) 12%, transparent 17% 58%, rgba(255,255,255,.2) 62%, transparent 67%); }
@@ -158,6 +166,18 @@ select { font: 700 1.1em var(--body); color: var(--ink); background: var(--paper
 .crew .person:not(.locked) { opacity: .62; }
 .crew .person.locked { transform: translateY(-.5em) scale(1.1); }
 .crew .person.locked::after { content: "IN"; position: absolute; top: -.35em; right: -.5em; background: var(--yellow); color: var(--ink); font: 400 1em/1 var(--display); padding: .3em .45em; border-radius: .4em; transform: rotate(12deg); animation: slam .3s; }
+#hHint { font-size: 1.5em; font-weight: 800; padding-top: .35em; min-height: 1.9em; text-align: center; }
+.crew .person.missed::after { content: "NO"; position: absolute; top: -.35em; right: -.5em; background: var(--red); color: #fff; font: 400 1em/1 var(--display); padding: .3em .45em; border-radius: .4em; transform: rotate(12deg); }
+.crew .person.dead { opacity: .3; filter: grayscale(1); }
+.person[data-l]:not([data-l=""])::before { content: attr(data-l); position: absolute; top: -1.1em; font-size: 1.05em; line-height: 1; color: var(--red); text-shadow: 0 0 .15em #fff, 0 0 .15em #fff; letter-spacing: .08em; z-index: 1; }
+.lives { color: #D2231A; letter-spacing: .08em; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .6em .9em; }
+.tile { background: var(--paper); color: var(--ink); border-radius: .9em; padding: .5em 1em; min-height: 4.1em; display: flex; align-items: center; gap: .8em; transition: opacity .3s, background-color .3s; min-width: 0; }
+.tile b { flex: 1; font-size: 1.5em; font-weight: 800; line-height: 1.1; min-width: 0; }
+.tile .who { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2em; max-width: 45%; } .tile .face { width: 2.5em; } .tiles.many .face { width: 1.7em; }
+.tile.right { background: var(--yellow); animation: slam .45s; } .tile.wrong { opacity: .45; } .tile.gone { opacity: .35; text-decoration: line-through; }
+#hBuzz { display: grid; grid-template-columns: 15em minmax(0, 46em); gap: 3em; align-items: center; width: 100%; justify-content: center; }
+#hBuzz .person { width: 14em; font-size: 1.1em; animation: slam .4s; } #hBuzz h2 { margin-bottom: .5em; } #hBuzz .bar { height: 1.1em; border-radius: 1em; margin-top: 1.1em; background: rgba(255,255,255,.25); } #hBuzz .bar div { background: var(--yellow); width: 100%; }
 .crew.many .person { width: 3.7em; font-size: .8em; }
 
 #hReveal { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: .5em; }
@@ -254,7 +274,17 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
 #pInfo .face { background: var(--paper); border-radius: 50%; padding: 34px; width: min(62vw, 250px); animation: bob 1.3s ease-in-out infinite; }
 #pBig { font: 400 clamp(2.3rem, 11.5vw, 3.6rem)/1 var(--display); text-wrap: balance; }
 #pSmall { font-size: 1.15rem; max-width: 26ch; }
-#pGuess .bar { height: 14px; border-radius: 7px; margin-bottom: 14px; } #pGuess .bar div { width: 100%; background: var(--ink); } #pGuess .bar.low div { background: #C4160A; }
+#pBar { flex: none; height: 14px; border-radius: 7px; } #pBar div { width: 100%; background: var(--ink); } #pBar.low div { background: #C4160A; }
+#pChoice, #pBuzz { margin: auto 0; }
+#pAsk { font: 400 1.6rem/1.1 var(--display); text-align: center; margin-bottom: 16px; text-wrap: balance; }
+#pOpts { display: grid; gap: 14px; }
+#pOpts button { background: var(--paper); box-shadow: 0 6px 0 var(--ink); font-size: 1.25rem; min-height: 76px; display: flex; align-items: center; gap: 14px; text-align: left; padding: 10px 16px; overflow-wrap: anywhere; }
+#pOpts button.on { background: var(--yellow); opacity: 1; }
+#pOpts button.gone { text-decoration: line-through; opacity: .35; }
+#pOpts .face { width: 44px; flex: none; }
+#pBuzz { padding: 0; text-align: center; width: min(78vw, 330px); aspect-ratio: 1; align-self: center; border-radius: 50%; background: var(--red); color: #fff; font: 400 3.6rem/1 var(--display); border: 10px solid var(--ink); box-shadow: 0 16px 0 var(--ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#pBuzz:active, #pBuzz:disabled { transform: translateY(12px); box-shadow: 0 4px 0 var(--ink); opacity: 1; }
+#pMode { display: grid; gap: 4px; font-weight: 800; } #pMode select { width: 100%; }
 #pLock { width: 100%; font-size: 1.5rem; padding: 1.1em; }
 #pGuess .big { font-size: 1.25rem; }
 #pBottom { display: grid; gap: 8px; position: sticky; bottom: 0; z-index: 2; }
@@ -317,17 +347,21 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
         <h2>Grab your phone</h2>
         <p id="hUrl" style="font-size:1.25em;margin-top:.4em"></p>
         <div class="crowd" id="hPlayers"></div>
+        <div class="modes" id="hModes" role="group" aria-label="Game mode"></div>
         <div class="settings">
-          <label>Songs<select id="optRounds"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
-          <label>Time to guess<select id="optTime"><option value="20">20 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
+          <label id="setRounds">Songs<select id="optRounds"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+          <label id="setLives" hidden>Lives<select id="optLives"><option>1</option><option selected>2</option><option>3</option></select></label>
+          <label id="setTime">Time to guess<select id="optTime"><option value="20">20 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
           <label>Next song starts<select id="optAuto"><option value="1">By itself</option><option value="">When I say so</option></select></label>
+          <button id="hStart" disabled>Everybody's in</button>
         </div>
-        <button id="hStart" disabled>Everybody's in</button>
       </div>
     </div>
     <div id="hIntro" hidden><div class="n" id="hSong"></div><p id="hQuip"></p></div>
     <div id="hGuess" hidden>
       <div class="deck"><div class="disc"></div><svg class="ring" viewBox="0 0 100 100"><circle id="hRing" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="100"/></svg><div id="hCount"></div><button id="hPlay" hidden style="position:relative">Tap to play the song</button></div>
+      <div id="hBuzz" hidden><div id="hBuzzer"></div><div><h2 id="hBuzzName"></h2><div class="tiles" id="hBuzzTiles"></div><div class="bar"><div id="hBuzzBar"></div></div></div></div>
+      <p id="hHint"></p>
       <div class="crew" id="hCrew"></div>
     </div>
     <div id="hReveal" hidden>
@@ -336,7 +370,8 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
         <div class="yr" id="hYear"></div>
         <div class="song" id="hSongBox"><img id="hArt" alt=""><div><p class="t" id="hTitle"></p><p id="hArtist"></p><a id="hLink" target="_blank" rel="noopener">Listen on Apple Music</a></div></div>
       </div>
-      <div class="band"><div class="flags"><div id="hFlags"></div></div><div class="scale"><div id="hTrack"><div id="hNeedle"></div></div></div></div>
+      <div class="tiles" id="hTiles" hidden></div>
+      <div class="band" id="hBand"><div class="flags"><div id="hFlags"></div></div><div class="scale"><div id="hTrack"><div id="hNeedle"></div></div></div></div>
       <ol class="board" id="hBoard"></ol>
     </div>
     <div id="hEnd" hidden>
@@ -383,15 +418,19 @@ body.held { --bg: var(--c); --ray: rgba(255,255,255,.13); --fg: var(--ink); over
       <div class="cols" id="pkCols" role="group" aria-label="Color"></div>
       <div class="cast" id="pkCast" role="group" aria-label="Character"></div>
     </div>
+    <div class="bar" id="pBar" hidden><div></div></div>
+    <div id="pChoice" hidden><p id="pAsk"></p><div id="pOpts"></div></div>
+    <button id="pBuzz" type="button" hidden>BUZZ</button>
     <div id="pGuess" hidden>
-      <div class="bar" id="pBar"><div></div></div>
       <div class="tuner" id="pTuner"></div>
       <button id="pLock">Lock it in</button>
     </div>
     <div id="pBottom">
       <p id="pNote"></p>
       <button id="pLook" class="pale" hidden></button>
+      <label id="pMode" hidden>Game mode<select id="pModeSel"></select></label>
       <button id="pGo" hidden></button>
+      <button id="pLobby" class="quiet" hidden>Pick another mode</button>
       <button id="pEnd" class="quiet" hidden>End game</button>
     </div>
   </div>
@@ -3427,6 +3466,8 @@ const SFX = {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
     s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t + len);
   },
+  buzz() { this.tone(196, 0, .5, "sawtooth", .22, 190); this.tone(294, 0, .5, "square", .1, 290); },
+  wrong() { this.tone(150, 0, .25, "sawtooth", .2, 140); this.tone(110, .28, .5, "sawtooth", .2, 95); },
   join() { this.tone(330, 0, .12, "square", .08, 660); this.tone(880, .1, .18, "triangle", .2); },
   lock() { this.tone(520, 0, .07, "square", .08); this.tone(780, .07, .14, "square", .08); },
   tick(last) { this.tone(last ? 1300 : 950, 0, .07, "square", .07); },
@@ -3623,7 +3664,7 @@ async function fetchNextSong() {
         const art = (r.artworkUrl100 || "").replace("100x100", "600x600");
         if (art) new Image().src = art; // start downloading the cover now so it's ready for the reveal
         return {
-          year, artist: r.artistName, title: r.trackName,
+          name: title, by: artist, year, artist: r.artistName, title: r.trackName,
           preview: r.previewUrl, link: r.trackViewUrl,
           art,
         };
@@ -3736,9 +3777,25 @@ $("again").onclick = newGame;
 $("soloHome").onclick = () => { show("end", false); show("intro", true); };
 
 // ==================== PARTY: BIG SCREEN ====================
-const H = { code: "", link: null, players: [], phase: "lobby", rounds: 10, secs: 30, round: 0, done: 0, song: null, next: null, deadline: 0, left: 0, paused: false, timer: 0, run: 0 };
+const H = { mode: "classic", lives: 2, seq: 0, sub: "", stage: 0, clip: false, opts: [], gone: [], buzz: null, cands: [], ansEnd: 0, ansLeft: 0, code: "", link: null, players: [], phase: "lobby", rounds: 10, secs: 30, round: 0, done: 0, song: null, next: null, deadline: 0, left: 0, paused: false, timer: 0, run: 0 };
+const MODES = {
+  classic: { name: "Classic", blurb: "Guess the year", rule: "Guess the year. 100 points for a perfect guess, 10 less for every year you're off." },
+  tune: { name: "Name That Tune", blurb: "Pick the title, fast", rule: "Pick the right title on your phone. Faster answers are worth more." },
+  survivor: { name: "Survivor", blurb: "Furthest guess loses a life", rule: "Guess the year. The furthest guesses lose a life. Last one standing wins." },
+  buzzer: { name: "Buzzer", blurb: "Buzz first, then name it", rule: "Know it? Buzz in and pick the title. Get it wrong and you lose 50 points." },
+  second: { name: "One Second", blurb: "Name it from a tiny clip", rule: "You hear one second, then two, five and ten. One guess each, and early is worth more." },
+};
+const CLIPS = [[1, 5, 100], [2, 5, 75], [5, 4, 50], [10, 5, 25]]; // One Second: seconds of song, seconds to think, points
+const CLIP_SECS = CLIPS.reduce((n, c) => n + c[0] + c[1], 0);
+const BUZZ_WORTH = [100, 75, 50], BUZZ_COST = 50, ANSWER_SECS = 8;
+const byYear = () => H.mode === "classic" || H.mode === "survivor";
+const alive = () => H.players.filter(p => p.lives > 0);
+const hearts = p => "♥".repeat(p.lives);
+// What decides the ranking: points, or in Survivor how long you lasted
+const standing = p => H.mode !== "survivor" ? p.score : p.lives > 0 ? 1000 + p.lives : p.out;
+const lastRound = () => H.mode === "survivor" ? alive().length <= 1 : H.round >= H.rounds;
 const live = () => H.phase === "loading" || H.phase === "guess" || H.phase === "drum" || H.phase === "reveal";
-const mult = () => H.rounds > 1 && H.round >= H.rounds ? 2 : 1;
+const mult = () => H.mode !== "survivor" && H.rounds > 1 && H.round >= H.rounds ? 2 : 1;
 
 let saved = null;
 try { saved = JSON.parse(store.get("party")); } catch {}
@@ -3763,7 +3820,7 @@ function openRoom(back) {
   H.code = back ? back.code : Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join("");
   if (back) {
     H.players = back.players.map(p => ({ ...p, guess: null, locked: false, points: 0, on: true, seen: Date.now() }));
-    H.run = back.run + 1; H.rounds = back.rounds; H.secs = back.secs; H.done = back.done;
+    H.run = back.run + 1; H.rounds = back.rounds; if (MODES[back.mode]) H.mode = back.mode; H.lives = back.lives || 2; H.secs = back.secs; H.done = back.done;
     H.round = back.phase === "reveal" ? back.round : back.round - 1;
   }
   H.link = openLink(TOPIC + H.code + "/up", fromPhone);
@@ -3782,7 +3839,7 @@ function enterRoom(back) {
   stayAwake();
   show("intro", false); show("host", true);
   const base = location.origin + location.pathname.replace(/index\.html$/, "");
-  const url = base + "?v=6&room=" + H.code; // v=6 stops phones using an old saved copy
+  const url = base + "?v=7&room=" + H.code; // v=7 stops phones using an old saved copy
   const short = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
   $("hCode").textContent = H.code;
   $("hTicket").querySelector(".cd").textContent = H.code;
@@ -3820,7 +3877,7 @@ function fromPhone(m, d) {
     const base = name;
     for (let n = 2; H.players.some(p => p.name.toLowerCase() === name.toLowerCase()); n++) name = base.slice(0, 10) + " " + n;
     const color = canColor(m.color) ? m.color : COLORS.find(c => canColor(c));
-    me = { token, name, color, face: canFace(m.face) ? m.face : freeFace(Math.floor(Math.random() * FACES.length)), score: 0, guess: null, locked: false, points: 0, miss: [], took: [], on: true, seen: Date.now() };
+    me = { token, name, color, face: canFace(m.face) ? m.face : freeFace(Math.floor(Math.random() * FACES.length)), score: 0, guess: null, locked: false, points: 0, miss: [], took: [], lives: 0, out: 0, ghost: 0, right: 0, bad: 0, pick: null, bet: null, on: true, seen: Date.now() };
     H.players.push(me);
     SFX.join();
     return renderHost();
@@ -3831,7 +3888,7 @@ function fromPhone(m, d) {
   else if (m.t === "hello") sendState(me);
   if (m.t === "dial" || m.t === "lock") {
     const y = Math.round(+m.year);
-    if (H.phase !== "guess" || m.round !== H.round || m.run !== H.run || me.locked || !(y >= MIN_YEAR && y <= MAX_YEAR)) return;
+    if (!byYear() || (H.mode === "survivor" && !me.lives) || H.phase !== "guess" || m.round !== H.round || m.run !== H.run || me.locked || !(y >= MIN_YEAR && y <= MAX_YEAR)) return;
     if (m.t === "dial" && me.dialFrom === d.s && d.n < me.dialN) return; // a slower relay delivered an older move
     me.dialFrom = d.s; me.dialN = d.n;
     me.guess = y;
@@ -3841,6 +3898,22 @@ function fromPhone(m, d) {
       SFX.lock();
       renderHost(); checkAllLocked();
     }
+  } else if (m.t === "pick" || m.t === "buzz" || m.t === "bet") {
+    if (H.phase !== "guess" || H.paused || m.run !== H.run || m.seq !== H.seq) return sendState(me);
+    if (m.t === "buzz") return buzzIn(me, +m.el || 0);
+    if (m.t === "bet") {
+      if (H.mode !== "survivor" || me.lives || me.bet) return;
+      const who = alive().find(p => p.name === m.who);
+      if (who) { me.bet = who.token; sendState(me); }
+      return;
+    }
+    if (byYear() || !Number.isInteger(m.c) || !H.opts[m.c]) return;
+    if (H.mode === "buzzer") { if (H.sub === "answer" && H.buzz === me && !H.gone.includes(m.c)) judge(m.c); return; }
+    if (me.locked) return;
+    me.pick = m.c; me.locked = true; me.stage = H.stage;
+    me.lockLeft = H.deadline - Date.now();
+    SFX.lock();
+    renderHost(); checkAllLocked();
   } else if (m.t === "look") {
     if (live()) return sendState(me); // characters are locked while a game is running
     if (canFace(m.face, me)) me.face = m.face;
@@ -3851,6 +3924,8 @@ function fromPhone(m, d) {
       if (H.phase === "lobby" || H.phase === "end") startParty();
       else if (H.phase === "reveal") nextParty();
     } else if (m.t === "end" && live()) endEarly();
+    else if (m.t === "mode" && H.phase === "lobby") setMode(m.mode);
+    else if (m.t === "lobby" && H.phase === "end") toLobby();
   }
 }
 // Nobody shares a character. Colors only repeat once they have all been taken.
@@ -3872,7 +3947,8 @@ function hostTick() {
   sendStates();
 }
 function checkAllLocked() {
-  const on = H.players.filter(p => p.on);
+  const on = H.players.filter(p => p.on && (H.mode !== "survivor" || p.lives));
+  if (H.mode === "buzzer") return;
   if (H.phase === "guess" && !H.paused && on.length && on.every(p => p.locked)) endPartyRound();
 }
 function kick(p) {
@@ -3880,17 +3956,34 @@ function kick(p) {
   H.players = H.players.filter(x => x !== p);
   renderHost();
 }
-const rankOf = (p, f = x => x.score) => 1 + H.players.filter(x => f(x) > f(p)).length;
+const rankOf = (p, f = standing) => 1 + H.players.filter(x => f(x) > f(p)).length;
+
+const canStart = () => H.players.filter(p => p.on).length >= (H.mode === "survivor" ? 2 : 1);
+function setMode(m) {
+  if (!MODES[m]) return;
+  H.mode = m;
+  store.set("mode", m);
+  renderHost();
+}
+Object.entries(MODES).forEach(([k, m]) => {
+  const b = el("button"); b.type = "button"; b.dataset.m = k;
+  b.append(el("b", "", m.name), el("span", "", m.blurb));
+  b.onclick = () => setMode(k);
+  $("hModes").append(b);
+  $("pModeSel").append(Object.assign(el("option", "", m.name), { value: k }));
+});
+if (MODES[store.get("mode")]) H.mode = store.get("mode");
 
 function startParty() {
-  if (!H.players.some(p => p.on)) return;
-  H.rounds = +$("optRounds").value;
-  H.secs = +$("optTime").value;
+  if (!canStart()) return;
+  H.lives = +$("optLives").value;
+  H.rounds = H.mode === "survivor" ? 60 : +$("optRounds").value;
+  H.secs = H.mode === "second" ? CLIP_SECS : +$("optTime").value;
   H.round = H.done = 0;
   H.players = H.players.filter(p => p.on);
-  H.players.forEach(p => { p.score = 0; p.miss = []; p.took = []; });
+  H.players.forEach(p => { Object.assign(p, { score: 0, miss: [], took: [], lives: H.mode === "survivor" ? H.lives : 0, out: 0, ghost: 0, right: 0, bad: 0 }); });
   // Keep going through the shuffled list so a second game doesn't repeat songs
-  if (pool.length - idx < H.rounds * 2) { pool = shuffle(SONGS); idx = 0; H.next = null; }
+  if (pool.length - idx < Math.min(60, H.rounds * 2)) { pool = shuffle(SONGS); idx = 0; H.next = null; }
   nextParty();
 }
 
@@ -3899,22 +3992,27 @@ let quipBag = [];
 
 async function nextParty() {
   const redo = H.phase === "loading"; // skipped or broken song: same round, new song
+  if (!redo && H.done && lastRound()) return finishParty();
   if (!redo && H.round >= H.rounds) return finishParty();
   clearInterval(H.timer);
   audio.pause();
   if (!redo) H.round++;
   H.phase = "loading";
+  setDecade(0);
   const run = ++H.run;
-  H.players.forEach(p => { p.guess = null; p.locked = false; p.points = 0; });
+  H.players.forEach(p => { p.guess = p.pick = p.bet = null; p.locked = p.missed = p.hit = false; p.points = 0; });
+  H.sub = ""; H.buzz = null; H.gone = []; H.cands = []; H.opts = []; H.stage = -1; H.clip = false; H.seq++;
+  const first = !redo && !H.done && H.round === 1;
   if (!quipBag.length) quipBag = shuffle(QUIPS);
-  $("hSong").textContent = mult() > 1 ? "Last song" : "Song " + H.round;
-  $("hQuip").textContent = mult() > 1 ? "Double points. It's anyone's game." : redo ? "Let's try a different one." : quipBag.pop();
+  $("hSong").textContent = first ? MODES[H.mode].name : mult() > 1 ? "Last song" : "Song " + H.round;
+  $("hIntro").classList.toggle("first", first);
+  $("hQuip").textContent = first ? MODES[H.mode].rule : H.mode === "survivor" && alive().length === 2 ? "Final two." : mult() > 1 ? "Double points. It's anyone's game." : redo ? "Let's try a different one." : quipBag.pop();
   for (const id of ["hSong", "hQuip"]) { $(id).style.animation = "none"; void $(id).offsetWidth; $(id).style.animation = ""; }
   show("hPlay", false);
   SFX.whoosh();
   renderHost();
 
-  const beat = wait(redo ? 900 : 2400);
+  const beat = wait(redo ? 900 : first ? 5000 : 2400);
   const song = await (H.next || fetchNextSong());
   await beat;
   if (run !== H.run) return;
@@ -3924,7 +4022,9 @@ async function nextParty() {
     return finishParty(H.done ? "Ran out of playable songs early." : "Couldn't reach Apple's song previews. Check the internet and try again.");
   }
   H.song = song;
+  if (!byYear()) H.opts = makeOptions(song);
   audio.loop = true;
+  audio.muted = H.mode === "second"; // no free preview while it loads
   VOL.song(1);
   audio.src = song.preview;
   const skip = () => { if (run === H.run && H.phase === "loading") { audio.onplaying = audio.onerror = null; nextParty(); } };
@@ -3951,64 +4051,172 @@ function beginGuessing() {
   renderHost();
   if (!$("hMenu").hidden) freeze(true);
 }
-function tickGuess() {
-  if (H.paused) return;
-  const ms = H.deadline - Date.now(), left = Math.max(0, Math.ceil(ms / 1000));
-  if ($("hCount").textContent !== String(left)) {
-    $("hCount").textContent = left;
-    if (left <= 5 && left > 0) SFX.tick(left === 1);
+// One Second: which clip we're on, and whether it's playing or thinking time
+function clipAt(ms) {
+  let t = Math.max(0, ms);
+  for (let i = 0; i < CLIPS.length; i++) {
+    const [play, think] = CLIPS[i];
+    if (t < play * 1000) return { i, playing: true, left: play * 1000 - t, span: play };
+    t -= play * 1000;
+    if (t < think * 1000) return { i, playing: false, left: think * 1000 - t, span: think };
+    t -= think * 1000;
   }
-  $("hCount").classList.toggle("low", left <= 5);
-  $("hRing").style.strokeDashoffset = 100 - Math.max(0, ms) / H.secs / 10;
-  if (ms <= 0) endPartyRound();
+  return { i: CLIPS.length - 1, playing: false, left: 0, span: 1 };
+}
+const mainLeft = () => H.paused || H.sub ? H.left : H.deadline - Date.now();
+function clock() {
+  if (H.sub === "answer") return { left: H.paused ? H.ansLeft : H.ansEnd - Date.now(), span: ANSWER_SECS };
+  return H.mode === "second" ? clipAt(H.secs * 1000 - mainLeft()) : { left: mainLeft(), span: H.secs };
+}
+function tickGuess() {
+  if (H.paused || H.sub === "hold") return;
+  if (H.sub === "answer") {
+    const ms = H.ansEnd - Date.now(), left = Math.ceil(ms / 1000);
+    $("hBuzzBar").style.width = Math.max(0, ms) / ANSWER_SECS / 10 + "%";
+    if (left !== H.lastTick && left <= 3 && left > 0) SFX.tick(left === 1);
+    H.lastTick = left;
+    if (ms <= 0) judge(null);
+    return;
+  }
+  const c = clock(), left = Math.max(0, Math.ceil(c.left / 1000));
+  if (H.mode === "second") {
+    if (c.playing && c.i !== H.stage) {
+      H.stage = c.i; H.clip = true;
+      try { audio.currentTime = audio.duration > 16 ? 3 : 0; } catch {}
+      audio.muted = false;
+      audio.play().catch(() => {});
+      renderHost();
+    } else if (!c.playing && H.clip) { H.clip = false; audio.pause(); }
+    $("hGuess").classList.toggle("paused", !c.playing);
+  }
+  const text = H.mode === "second" && c.playing ? CLIPS[c.i][0] + "s" : String(left);
+  if ($("hCount").textContent !== text) {
+    $("hCount").textContent = text;
+    if (H.mode !== "second" && left <= 5 && left > 0) SFX.tick(left === 1);
+  }
+  $("hCount").classList.toggle("low", H.mode !== "second" && left <= 5);
+  $("hRing").style.strokeDashoffset = 100 - Math.max(0, c.left) / c.span / 10;
+  if (H.deadline - Date.now() <= 0) endPartyRound();
+}
+
+// ---- Picking titles: the wrong ones come from the same era ----
+function makeOptions(song) {
+  const seen = new Set([norm(song.name)]), out = [song.name];
+  const near = shuffle(SONGS.filter(x => x[0] !== song.by)).sort((a, b) => (Math.abs(a[2] - song.year) > 4) - (Math.abs(b[2] - song.year) > 4));
+  for (const x of near) { if (out.length === 4) break; if (!seen.has(norm(x[1]))) { seen.add(norm(x[1])); out.push(x[1]); } }
+  return shuffle(out);
+}
+const rightPick = () => H.opts.indexOf(H.song.name);
+
+// ---- Buzzer ----
+// Phones report how long they took from when they saw the button, so a slow connection doesn't cost you the buzz
+function buzzIn(p, took) {
+  if (H.mode !== "buzzer" || p.missed || (H.sub && H.sub !== "hold")) return;
+  if (!H.cands.some(c => c.p === p)) H.cands.push({ p, took });
+  if (H.sub === "hold") return;
+  H.left = Math.max(0, H.deadline - Date.now());
+  H.sub = "hold";
+  audio.pause();
+  const run = H.run;
+  setTimeout(() => {
+    if (run !== H.run || H.phase !== "guess") return;
+    H.buzz = H.cands.sort((a, b) => a.took - b.took)[0].p;
+    H.sub = "answer"; H.seq++;
+    H.ansEnd = Date.now() + ANSWER_SECS * 1000; H.ansLeft = ANSWER_SECS * 1000;
+    SFX.buzz();
+    renderHost();
+  }, 350);
+}
+function judge(c) {
+  const p = H.buzz, worth = BUZZ_WORTH[Math.min(H.gone.length, 2)];
+  if (c === rightPick()) { p.points += worth * mult(); p.right++; return endPartyRound(); }
+  p.points -= BUZZ_COST; p.bad++; p.missed = true;
+  H.missedBy = p;
+  if (c !== null) H.gone.push(c);
+  H.buzz = null; H.sub = ""; H.cands = []; H.seq++;
+  SFX.wrong();
+  H.deadline = Date.now() + H.left;
+  if (H.gone.length >= 3 || !H.players.some(x => x.on && !x.missed)) return endPartyRound();
+  audio.play().catch(() => {});
+  renderHost();
 }
 
 function endPartyRound() {
   if (H.phase !== "guess") return;
   clearInterval(H.timer);
   H.phase = "drum";
-  const run = H.run, LEN = 3000;
-  for (const p of H.players) {
+  const run = H.run, LEN = byYear() ? 3000 : H.mode === "buzzer" ? 500 : 1500;
+  if (byYear()) for (const p of H.players) {
     const miss = p.guess === null ? null : Math.abs(p.guess - H.song.year);
-    p.points = miss === null ? 0 : pointsFor(miss) * mult();
+    if (H.mode === "classic") p.points = miss === null ? 0 : pointsFor(miss) * mult();
     if (miss !== null) p.miss.push(miss);
-    if (p.locked) p.took.push(H.secs - p.lockLeft / 1000);
+  } else if (H.mode !== "buzzer") for (const p of H.players) {
+    if (p.pick !== rightPick()) continue;
+    p.right++;
+    // Name That Tune: full points for the first 3 seconds (stream delay is fine), then down to half
+    const slow = Math.max(0, H.secs - p.lockLeft / 1000 - 3) / (H.secs - 3);
+    p.points = (H.mode === "second" ? CLIPS[p.stage][2] : 5 * Math.round((100 - 50 * Math.min(1, slow)) / 5)) * mult();
   }
+  if (H.mode === "survivor") pickLosers();
+  if (H.mode !== "second" && H.mode !== "buzzer") for (const p of H.players) if (p.locked) p.took.push(H.secs - p.lockLeft / 1000);
+  H.players.forEach(p => { p.points = Math.max(p.points, -p.score); }); // nobody goes below zero
+  H.sub = ""; H.clip = false;
+  audio.muted = false;
+  if (!byYear()) audio.play().catch(() => {});
+  show("hBand", byYear()); show("hTiles", !byYear());
   setDecade(0);
-  $("hYear").textContent = "????"; $("hYear").classList.remove("slam");
-  $("hSay").textContent = H.players.every(p => p.locked) ? "Everybody's in." : "Time's up.";
+  $("hYear").textContent = byYear() ? "????" : "?"; $("hYear").classList.remove("slam");
+  $("hSay").textContent = H.mode === "buzzer" ? "" : (H.mode === "survivor" ? alive() : H.players).every(p => p.locked) ? "Everybody's in." : "Time's up.";
   $("hSongBox").style.visibility = "hidden";
   setArt("hArt", null);
   VOL.song(.3);
   renderHost();
-  drawFlags();
+  if (byYear()) drawFlags(); else drawTiles($("hTiles"), false);
   drawBoard(false);
   SFX.roll(LEN / 1000);
+  if (byYear()) {
   // The needle hunts across the dial, then lands on the answer
   const stops = [0, 100, 12, 86, 40, pct(H.song.year)];
   $("hNeedle").style.left = pct(H.song.year) + "%";
   $("hNeedle").animate(stops.map(s => ({ left: s + "%", easing: "ease-in-out" })), { duration: LEN });
+  }
   setTimeout(() => { if (run === H.run && H.phase === "drum") reveal(); }, LEN);
+}
+
+// Survivor: about a quarter of the players still in lose a life, the furthest guesses first
+function pickLosers() {
+  const list = alive(), far = p => p.guess === null ? 999 : Math.abs(p.guess - H.song.year);
+  if (list.length < 2) return;
+  const sorted = [...list].sort((a, b) => far(b) - far(a)), top = far(sorted[0]);
+  const line = far(sorted[Math.ceil(list.length / 4) - 1]);
+  let out = sorted.filter(p => far(p) >= line);
+  if (out.length === list.length) out = sorted.filter(p => far(p) === top);
+  if (out.length < list.length) out.forEach(p => { p.hit = true; }); // a dead heat costs nobody
 }
 
 function reveal() {
   const run = H.run, s = H.song;
   H.phase = "reveal";
   H.done++;
-  H.players.forEach(p => { p.score += p.points; });
+  H.players.forEach(p => {
+    p.score += p.points;
+    if (p.hit) { p.lives--; if (!p.lives) p.out = H.round; }
+    if (p.bet) { p.called = !!H.players.find(x => x.token === p.bet && x.hit); if (p.called) p.ghost++; }
+  });
+  if (!byYear()) drawTiles($("hTiles"), true);
   VOL.song(1);
   setDecade(s.year);
   $("hYear").textContent = s.year; $("hYear").classList.add("slam");
   setArt("hArt", s);
-  $("hTitle").textContent = s.title;
+  $("hTitle").textContent = byYear() ? s.title : s.name;
   $("hArtist").textContent = s.artist;
   $("hLink").href = s.link;
   $("hSongBox").style.visibility = "";
   $("hSongBox").style.animation = "none"; void $("hSongBox").offsetWidth; $("hSongBox").style.animation = "";
   $("hSay").textContent = remark();
-  $("hNext").lastElementChild.textContent = H.round >= H.rounds ? "See who won" : "Next song";
-  const exact = H.players.some(p => p.guess === s.year);
-  SFX.hit(H.players.some(p => p.points >= 50));
+  $("hNext").lastElementChild.textContent = lastRound() ? "See who won" : "Next song";
+  const exact = byYear() ? H.players.some(p => p.guess === s.year) : H.mode === "second" && H.players.some(p => p.points && p.stage === 0);
+  SFX.hit(H.mode === "survivor" ? !H.players.some(p => p.hit && !p.lives) : H.players.some(p => p.points >= 50));
   if (exact) confetti(70);
   renderHost();
   setTimeout(() => { if (run === H.run && H.phase === "reveal") drawBoard(true); }, 1500);
@@ -4024,7 +4232,23 @@ function reveal() {
     if (H.left <= 0) nextParty();
   }, 100);
 }
+const names = a => a.length < 2 ? a.map(p => p.name).join("") : a.slice(0, -1).map(p => p.name).join(", ") + " and " + a[a.length - 1].name;
 function remark() {
+  const got = H.players.filter(p => p.points > 0);
+  if (H.mode === "survivor") {
+    const hit = H.players.filter(p => p.hit), dead = hit.filter(p => !p.lives);
+    if (!hit.length) return "Dead heat. Everyone lives.";
+    if (dead.length > 2) return `${dead.length} players are out.`;
+    if (dead.length) return `${names(dead)} ${dead.length > 1 ? "are" : "is"} out!`;
+    return hit.length > 2 ? `${hit.length} players lose a life.` : `${names(hit)} ${hit.length > 1 ? "lose" : "loses"} a life.`;
+  }
+  if (H.mode === "buzzer") return got.length ? `${got[0].name} takes it.` : "Nobody got it.";
+  if (!byYear()) {
+    if (!got.length) return "Nobody got it. Wow.";
+    if (H.mode === "second") { const b = [...got].sort((a, z) => a.stage - z.stage || z.lockLeft - a.lockLeft)[0]; return `${b.name} needed ${plural(CLIPS[b.stage][0], "second")}.`; }
+    if (got.length === 1 && H.players.length > 1) return `Only ${got[0].name} knew it.`;
+    return `${[...got].sort((a, b) => b.lockLeft - a.lockLeft)[0].name} was fastest.`;
+  }
   const y = H.song.year, inn = H.players.filter(p => p.guess !== null);
   if (!inn.length) return "Hello? Is this thing on?";
   const hits = inn.filter(p => p.guess === y);
@@ -4046,7 +4270,7 @@ function finishParty(note) {
   setDecade(0);
   drawEnd(note || "");
   renderHost();
-  if (H.players.some(p => p.score)) { const run = H.run; SFX.win(); setTimeout(() => { if (H.run === run) confetti(160); }, 2700); }
+  if (H.players.some(p => p.score) || (H.mode === "survivor" && H.done)) { const run = H.run; SFX.win(); setTimeout(() => { if (H.run === run) confetti(160); }, 2700); }
 }
 function toLobby() {
   clearInterval(H.timer);
@@ -4064,8 +4288,9 @@ function freeze(on) {
   if (on === H.paused) return;
   H.paused = on;
   if (H.phase === "guess") {
-    if (on) { H.left = H.deadline - Date.now(); audio.pause(); }
-    else { H.deadline = Date.now() + H.left; audio.play().catch(() => {}); }
+    if (on) { if (H.sub) H.ansLeft = H.sub === "answer" ? H.ansEnd - Date.now() : ANSWER_SECS * 1000; else { H.left = H.deadline - Date.now(); audio.pause(); } }
+    else if (H.sub) H.ansEnd = Date.now() + H.ansLeft;
+    else { H.deadline = Date.now() + H.left; if (H.mode !== "second" || H.clip) audio.play().catch(() => {}); }
   }
   $("hGuess").classList.toggle("paused", on);
   sendStates();
@@ -4116,6 +4341,24 @@ function person(p, mood) {
   return d;
 }
 // Keep existing characters in place so only new arrivals pop in
+function drawTiles(box, answer) {
+  const right = rightPick();
+  box.classList.toggle("many", H.players.length > 10);
+  box.replaceChildren(...H.opts.map((t, i) => {
+    const d = el("div", "tile" + (answer ? i === right ? " right" : " wrong" : H.gone.includes(i) ? " gone" : "")), w = el("span", "who");
+    d.append(el("b", "", t));
+    H.players.filter(p => p.pick === i).forEach(p => w.append(faceBox(p, answer ? i === right ? "wow" : "sad" : "")));
+    d.append(w);
+    return d;
+  }));
+}
+function hint() {
+  if (H.mode === "survivor") { const n = Math.ceil(alive().length / 4); return n > 1 ? `The ${n} furthest guesses lose a life.` : "The furthest guess loses a life."; }
+  if (H.mode === "tune") return "Pick the title on your phone.";
+  if (H.mode === "second") return `Worth ${CLIPS[Math.max(0, H.stage)][2] * mult()} points right now.`;
+  if (H.mode === "buzzer") return `${H.missedBy && H.missedBy.missed ? `${H.missedBy.name} missed it. ` : ""}Buzz in for ${BUZZ_WORTH[Math.min(H.gone.length, 2)] * mult()} points.`;
+  return "";
+}
 function crowd(id, cls, removable) {
   const box = $(id), have = new Map([...box.children].map(c => [c.dataset.k, c]));
   H.players.forEach((p, i) => {
@@ -4130,6 +4373,7 @@ function crowd(id, cls, removable) {
       d.append(x);
     }
     d.className = "person" + (p.on ? "" : " off") + cls(p);
+    d.dataset.l = !removable && H.mode === "survivor" ? hearts(p) : "";
     if (box.children[i] !== d) box.insertBefore(d, box.children[i] || null);
   });
   have.forEach(d => d.remove());
@@ -4148,29 +4392,45 @@ function renderHost() {
   show("hNext", ph === "reveal");
   show("hAgain", ph === "end"); show("hLobbyBtn", ph === "end");
   SFX.music(ph === "lobby");
-  $("hPips").replaceChildren(...(live() ? Array.from({ length: H.rounds }, (_, i) => el("i", i + 1 < H.round ? "done" : i + 1 === H.round ? "now" : "")) : []));
+  if (H.mode === "survivor") $("hPips").textContent = live() ? `Song ${H.round}. ${alive().length} still in.` : "";
+  else $("hPips").replaceChildren(...(live() ? Array.from({ length: H.rounds }, (_, i) => el("i", i + 1 < H.round ? "done" : i + 1 === H.round ? "now" : "")) : []));
   if (ph === "lobby") {
     crowd("hPlayers", () => "", true);
     if (!H.players.length) $("hPlayers").replaceChildren(el("p", "", "Nobody yet. Don't be shy."));
     else $("hPlayers").querySelectorAll("p").forEach(p => p.remove());
-    $("hStart").disabled = !H.players.some(p => p.on);
+    $("hStart").disabled = !canStart();
+    $("hStart").textContent = H.mode === "survivor" && !canStart() ? "Needs 2 players" : "Everybody's in";
+    [...$("hModes").children].forEach(b => { b.className = b.dataset.m === H.mode ? "on" : ""; b.setAttribute("aria-pressed", b.dataset.m === H.mode); });
+    show("setRounds", H.mode !== "survivor"); show("setLives", H.mode === "survivor"); show("setTime", H.mode !== "second");
   }
-  if (ph === "guess") crowd("hCrew", p => p.locked ? " locked" : "");
+  if (ph === "guess") {
+    crowd("hCrew", p => p.missed ? " missed" : H.mode === "survivor" && !p.lives ? " dead" : p.locked ? " locked" : "");
+    const up = H.sub === "answer";
+    document.querySelector(".deck").hidden = up;
+    show("hBuzz", up);
+    $("hHint").textContent = up ? "" : hint();
+    if (up && H.shown !== H.seq) {
+      H.shown = H.seq;
+      $("hBuzzer").replaceChildren(person(H.buzz, "wow"));
+      $("hBuzzName").textContent = `${H.buzz.name} buzzed in!`;
+      drawTiles($("hBuzzTiles"), false);
+    }
+  }
   sendStates();
-  store.set("party", JSON.stringify({ at: Date.now(), code: H.code, phase: ph, round: H.round, rounds: H.rounds, secs: H.secs, done: H.done, run: H.run,
-    players: H.players.map(({ token, name, color, face, score, miss, took }) => ({ token, name, color, face, score, miss, took })) }));
+  store.set("party", JSON.stringify({ mode: H.mode, lives: H.lives, at: Date.now(), code: H.code, phase: ph, round: H.round, rounds: H.rounds, secs: H.secs, done: H.done, run: H.run,
+    players: H.players.map(({ token, name, color, face, score, miss, took, lives, out, ghost, right, bad }) => ({ token, name, color, face, score, miss, took, lives, out, ghost, right, bad })) }));
 }
 
 function drawBoard(final) {
   const box = $("hBoard"), before = new Map([...box.children].map(c => [c.dataset.k, c.getBoundingClientRect()]));
-  const val = final || H.phase === "drum" ? p => p.score : p => p.score - p.points;
+  const val = standing, surv = H.mode === "survivor";
   const list = [...H.players].sort((a, b) => val(b) - val(a));
   box.replaceChildren(...list.map(p => {
     const li = el("li", p.on ? "" : "off");
     li.dataset.k = p.token;
-    li.append(el("span", "rk", rankOf(p, val)), faceBox(p, final && !p.points ? "sad" : final ? "wow" : ""), el("span", "nm", p.name));
-    if (final) li.append(el("span", "up", "+" + p.points));
-    li.append(el("span", "sc", val(p)));
+    li.append(el("span", "rk", rankOf(p, val)), faceBox(p, !final ? "" : surv ? (p.hit ? "sad" : "") : p.points > 0 ? "wow" : "sad"), el("span", "nm", p.name));
+    if (final && !surv && (p.points || H.mode !== "buzzer")) li.append(el("span", "up", (p.points < 0 ? "−" : "+") + Math.abs(p.points)));
+    li.append(surv ? el("span", p.lives ? "sc lives" : "sc", p.lives ? hearts(p) : "OUT") : el("span", "sc", val(p)));
     return li;
   }));
   box.classList.toggle('many', list.length > 12);
@@ -4210,8 +4470,9 @@ function drawFlags() {
 window.addEventListener("resize", () => { if (H.phase === "drum" || H.phase === "reveal") drawFlags(); });
 
 function drawEnd(note) {
-  const list = [...H.players].sort((a, b) => b.score - a.score), pod = $("hPodium");
-  const scored = list.length && list[0].score > 0;
+  const surv = H.mode === "survivor", list = [...H.players].sort((a, b) => standing(b) - standing(a)), pod = $("hPodium");
+  const scored = list.length && (surv ? H.done > 0 : list[0].score > 0);
+  const result = p => !surv ? `${p.score} points` : p.lives ? "Still standing" : p.out ? `Out on song ${p.out}` : "Watched";
   pod.replaceChildren(); $("hAwards").replaceChildren(); $("hAlso").textContent = "";
   if (note || !scored) {
     const h = el("h2", "", note || "Nobody scored. Everybody loses.");
@@ -4223,14 +4484,20 @@ function drawEnd(note) {
     const p = list[k];
     if (!p) continue;
     const r = rankOf(p), d = el("div", "p" + (k + 1)), b = el("div", "block");
-    b.append(el("b", "", ["1st", "2nd", "3rd"][r - 1]), `${p.score} points`);
+    b.append(el("b", "", ["1st", "2nd", "3rd"][r - 1]), result(p));
     d.append(person(p, r === 1 ? "wow" : k === 2 ? "sad" : ""), b);
     pod.append(d);
   }
-  $("hAlso").textContent = list.slice(3).map(p => `${rankOf(p)}. ${p.name} ${p.score}`).join("      ");
+  $("hAlso").textContent = list.slice(3).map(p => `${rankOf(p)}. ${p.name}${surv ? "" : " " + p.score}`).join("      ");
   const award = (title, text) => { const p = el("p"); p.append(el("b", "", title), text); $("hAwards").append(p); };
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   if (list.length < 2) return;
+  const most = k => [...list].sort((a, b) => b[k] - a[k])[0];
+  if (H.mode === "buzzer" || !byYear()) {
+    if (most("right").right) award(H.mode === "buzzer" ? "Fastest thumb" : "Best ear", `${most("right").name}, ${plural(most("right").right, "song")} right`);
+    if (most("bad").bad > 1) award("Itchy trigger finger", `${most("bad").name}, ${most("bad").bad} wrong buzzes`);
+  }
+  if (surv && most("ghost").ghost) award("Best ghost", `${most("ghost").name}, called ${most("ghost").ghost} right from beyond the grave`);
   const far = list.filter(p => p.miss.length).sort((a, b) => Math.max(...b.miss) - Math.max(...a.miss))[0];
   const ear = list.filter(p => p.miss.length >= Math.ceil(H.done / 2)).sort((a, b) => avg(a.miss) - avg(b.miss))[0];
   const fast = list.filter(p => p.took.length >= Math.ceil(H.done / 2)).sort((a, b) => avg(a.took) - avg(b.took))[0];
@@ -4241,12 +4508,25 @@ function drawEnd(note) {
 
 function sendState(p) {
   const s = {
-    t: "state", phase: H.phase, round: H.round, run: H.run, rounds: H.rounds, secs: H.secs, paused: H.paused, done: H.done,
-    left: H.paused ? H.left : H.deadline - Date.now(), n: H.players.length, lead: p === lead(),
+    t: "state", phase: H.phase, round: H.round, run: H.run, rounds: H.rounds, secs: H.secs, paused: H.paused, done: H.done, mode: H.mode, seq: H.seq, fin: lastRound(), lives: p.lives, hit: !!p.hit, sub: H.sub,
+    ...clock(), n: H.players.length, lead: p === lead(),
     name: p.name, color: p.color, face: p.face, score: p.score, locked: p.locked, guess: p.guess, rank: rankOf(p), last: mult() > 1,
   };
+  if (H.phase === "guess") {
+    const mine = H.buzz === p;
+    s.kind = H.mode === "survivor" && !p.lives ? (p.bet ? "" : "bet") : byYear() ? (p.locked ? "" : "year")
+      : H.mode === "buzzer" ? (H.sub === "answer" ? (mine ? "pick" : "") : p.missed ? "" : "buzz") : p.locked ? "" : "pick";
+    if (s.kind === "pick") { s.opts = H.opts; s.gone = H.gone; }
+    if (s.kind === "bet") s.targets = alive().map(x => [x.name, x.face, x.color]);
+    if (H.mode === "second") s.worth = CLIPS[Math.max(0, H.stage)][2] * mult();
+    if (H.buzz) s.buzzer = H.buzz.name;
+    s.chose = p.pick === null ? "" : H.opts[p.pick];
+    if (p.bet) s.chose = (H.players.find(x => x.token === p.bet) || {}).name;
+    s.missed = !!p.missed;
+  }
+  if (H.phase === "loading" && H.round === 1 && !H.done) s.rule = MODES[H.mode].rule;
   if (!live()) s.taken = H.players.filter(x => x !== p).map(x => [x.face, x.color, x.name]);
-  if (H.phase === "reveal") Object.assign(s, { points: p.points, year: H.song.year, title: H.song.title, artist: H.song.artist });
+  if (H.phase === "reveal") Object.assign(s, { points: p.points, year: H.song.year, title: byYear() ? H.song.title : H.song.name, artist: H.song.artist, picked: p.pick !== null || p.points !== 0, bet: !!p.bet, called: !!p.called });
   toPhone(p.token, s);
 }
 function sendStates() { H.players.forEach(sendState); }
@@ -4305,11 +4585,12 @@ function connect() {
     if (!P.joined) {
       P.joined = true;
       store.set("room", P.code);
-      try { history.replaceState(null, "", "?v=6&room=" + P.code); } catch {}
+      try { history.replaceState(null, "", "?v=7&room=" + P.code); } catch {}
     }
     P.state = m;
     P.until = Date.now() + m.left;
-    if (P.lock && (m.locked || m.phase !== "guess" || m.run !== P.lock.run)) P.lock = null;
+    if (P.openSeq !== m.seq && m.phase === "guess") { P.openSeq = m.seq; P.openAt = performance.now(); }
+    if (P.lock && (m.locked || m.phase !== "guess" || m.run !== P.lock.run || (P.lock.seq && (P.lock.seq !== m.seq || (P.lock.t === "bet" && m.kind !== "bet"))))) P.lock = null;
     if (P.lock) send(P.lock); // the lock-in got lost on the way, send it again
     else send({ t: "pong" });
     show("pNet", false);
@@ -4350,6 +4631,35 @@ $("pLock").onclick = () => {
   if (navigator.vibrate) navigator.vibrate(40);
 };
 $("pGo").onclick = () => { $("pGo").disabled = true; send({ t: "go", phase: P.state.phase, run: P.state.run }); };
+$("pModeSel").onchange = () => { P.modeHold = Date.now() + 2500; send({ t: "mode", mode: $("pModeSel").value, run: P.state.run }); };
+$("pLobby").onclick = () => send({ t: "lobby", run: P.state.run });
+function commit(m, btn) {
+  if (P.lock) return;
+  P.lock = { ...m, run: P.state.run, seq: P.state.seq };
+  send(P.lock);
+  if (btn) btn.classList.add("on");
+  $("pOpts").querySelectorAll("button").forEach(b => { b.disabled = true; });
+  if (navigator.vibrate) navigator.vibrate(40);
+}
+$("pBuzz").addEventListener("pointerdown", () => { if (!$("pBuzz").disabled) { commit({ t: "buzz", el: Math.round(performance.now() - P.openAt) }); $("pBuzz").disabled = true; } });
+$("pBuzz").onclick = () => { if (!$("pBuzz").disabled) { commit({ t: "buzz", el: Math.round(performance.now() - P.openAt) }); $("pBuzz").disabled = true; } }; // keyboards
+function drawChoice(s) {
+  const key = s.run + ":" + s.seq + s.kind;
+  $("pAsk").textContent = s.kind === "bet" ? "Who loses a life?" : s.mode === "second" ? `Worth ${s.worth}` : s.mode === "buzzer" ? "Quick, what is it?" : "Name that tune";
+  if (P.optKey === key) return;
+  P.optKey = key;
+  $("pOpts").replaceChildren(...(s.kind === "bet" ? s.targets.map(([n, f, c]) => {
+    const b = el("button"), i = el("span", "face");
+    i.innerHTML = face(f, c, ""); b.append(i, n);
+    b.onclick = () => commit({ t: "bet", who: n }, b);
+    return b;
+  }) : s.opts.map((t, i) => {
+    const b = el("button", s.gone.includes(i) ? "gone" : "", t);
+    b.disabled = s.gone.includes(i);
+    b.onclick = () => commit({ t: "pick", c: i }, b);
+    return b;
+  })));
+}
 $("pLook").onclick = () => { P.picking = !P.picking; renderPhone(); scrollTo(0, 0); };
 
 // ---- Character and color picker ----
@@ -4402,13 +4712,17 @@ function renderPhone() {
   document.body.classList.add("held");
   document.body.style.setProperty("--c", s.color);
   $("pName").textContent = s.name;
-  $("pScore").textContent = s.phase === "lobby" ? "" : s.score;
-  const guessing = s.phase === "guess" && !s.locked;
+  $("pScore").textContent = s.phase === "lobby" ? "" : s.mode === "survivor" ? (s.lives ? "♥".repeat(s.lives) : "Out") : s.score;
+  const playing = s.phase === "guess" && !!s.kind, guessing = playing && s.kind === "year", choosing = playing && (s.kind === "pick" || s.kind === "bet");
   if (s.phase !== "end") P.picking = false;
   const pick = s.phase === "lobby" || (P.picking && !!s.taken);
   if (pick) drawPicker(s);
   show("pPick", pick);
-  show("pGuess", guessing); show("pInfo", !guessing && !pick);
+  show("pGuess", guessing); show("pInfo", !playing && !pick);
+  show("pChoice", choosing); show("pBar", s.phase === "guess" && (playing || !s.sub));
+  if (choosing) drawChoice(s);
+  show("pBuzz", playing && s.kind === "buzz");
+  if (!P.lock) $("pBuzz").disabled = false;
   if (guessing) {
     const key = s.run + ":" + s.round;
     if (P.key !== key) { P.key = key; pTape.set(s.guess || START_YEAR); }
@@ -4421,21 +4735,30 @@ function renderPhone() {
     small = s.lead ? "You're in charge. Start when everyone has joined." : "Eyes on the big screen. We start soon.";
     go = "Everybody's in";
   } else if (s.phase === "loading") {
-    big = s.last ? "Last song" : `Song ${s.round}`; small = s.last ? "Double points." : "Ears open.";
+    big = s.last ? "Last song" : `Song ${s.round}`; small = s.rule || (s.last ? "Double points." : "Ears open.");
+    if (s.mode === "survivor" && !s.lives) { big = "Ghost mode"; small = "Bet on who loses a life next."; }
   } else if (s.phase === "guess") {
-    big = `${s.guess}. Locked in.`; small = s.paused ? "Game paused." : "No take-backs.";
+    big = s.mode === "buzzer" ? (s.buzzer ? `${s.buzzer} buzzed in` : "You missed") : s.mode === "survivor" && !s.lives ? `You bet on ${s.chose}` : s.chose || `${s.guess}. Locked in.`;
+    small = s.paused ? "Game paused." : s.mode === "buzzer" ? (s.missed ? "You're sitting out this song." : "Get ready in case they blow it.") : s.lives || s.mode !== "survivor" ? "No take-backs." : "Haunt them.";
+    if (s.missed) mood = "sad";
   } else if (s.phase === "drum") {
     big = "Look up!"; small = "The answer is on the big screen."; mood = "wow";
   } else if (s.phase === "reveal") {
-    const d = s.guess === null ? null : Math.abs(s.guess - s.year);
+    const d = s.guess === null ? null : Math.abs(s.guess - s.year), song = `${s.title} came out in ${s.year}.`;
     big = d === null ? "No guess" : d === 0 ? "Exact year!" : `Off by ${d}`;
-    small = `${s.title} came out in ${s.year}. +${s.points} points, and you're ${nth(s.rank)} of ${s.n}.`;
-    mood = s.points ? "wow" : "sad";
-    go = s.round >= s.rounds ? "See who won" : "Next song";
+    small = `${song} ${s.points < 0 ? "−" : "+"}${Math.abs(s.points)} points, and you're ${nth(s.rank)} of ${s.n}.`;
+    mood = s.points > 0 ? "wow" : "sad";
+    if (s.mode === "survivor") {
+      const ghost = !s.lives && !s.hit;
+      small = ghost || d === null ? song : `You were off by ${d}. ${song}`;
+      big = ghost ? (s.bet ? (s.called ? "Called it!" : "Bad bet") : "Boo") : s.hit ? (s.lives ? "You lost a life" : "You're out") : "You're safe";
+      mood = ghost ? (s.called ? "wow" : "") : s.hit ? "sad" : "wow";
+    } else if (s.mode !== "classic") big = s.points > 0 ? "Nailed it!" : s.picked ? "Nope" : "No answer";
+    go = s.fin ? "See who won" : "Next song";
   } else {
-    const won = s.rank === 1 && s.score > 0;
+    const won = s.rank === 1 && (s.score > 0 || s.mode === "survivor");
     big = won ? "You won!" : `You came ${nth(s.rank)}`;
-    small = `${s.score} points.`;
+    small = s.mode === "survivor" ? (s.lives ? "Last one standing." : "") : `${s.score} points.`;
     mood = won ? "wow" : s.rank === s.n ? "sad" : "";
     go = "Play again";
   }
@@ -4447,6 +4770,9 @@ function renderPhone() {
   $("pLook").textContent = P.picking ? "Done" : "Change character";
   $("pNote").textContent = s.phase === "lobby" ? (s.lead ? "You start the game when everyone has joined." : "You're in. The game starts on the big screen.") : "";
   show("pNote", s.phase === "lobby");
+  show("pMode", s.phase === "lobby" && s.lead);
+  if (Date.now() > (P.modeHold || 0)) $("pModeSel").value = s.mode;
+  show("pLobby", s.phase === "end" && s.lead);
   show("pGo", !!(s.lead && go));
   show("pEnd", !!(s.lead && ["loading", "guess", "reveal"].includes(s.phase)));
   $("pGo").textContent = go;
@@ -4456,7 +4782,7 @@ setInterval(() => {
   const s = P.state;
   if (!s || s.phase !== "guess") return;
   const left = s.paused ? s.left : Math.max(0, P.until - Date.now());
-  $("pBar").firstElementChild.style.width = Math.min(100, left / (s.secs * 10)) + "%";
+  $("pBar").firstElementChild.style.width = Math.min(100, left / (s.span * 10)) + "%";
   $("pBar").classList.toggle("low", left < 5000);
 }, 200);
 
